@@ -114,12 +114,12 @@ export function NativeChatAnnotationList({
                   disabled={disabled}
                   size="xs"
                   variant="ghost-inset"
-                  className="h-auto min-w-0 flex-1 justify-start px-1 py-1 text-left font-normal"
+                  className="h-auto min-w-0 flex-1 justify-start text-left"
                   aria-label={t('components.native-chat.annotation.edit', 'Edit quote {{number}}', {
                     number: index + 1
                   })}
                 >
-                  <span className="block min-w-0">
+                  <span className="block min-w-0 py-1 font-normal">
                     <QuoteLabel item={item} />
                     {item.annotation ? (
                       <span className="block truncate text-sm text-foreground">

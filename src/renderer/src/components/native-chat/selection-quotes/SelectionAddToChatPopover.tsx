@@ -194,9 +194,6 @@ export function SelectionAddToChatPopover({
           {request.editor ? (
             request.editor(() => {
               setRequest((current) => (current === request ? null : current))
-              if (contentRef.current?.contains(document.activeElement)) {
-                window.getSelection()?.removeAllRanges()
-              }
             })
           ) : (
             <div className="p-0.5">

@@ -1,37 +1,40 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../../schema/lazy-zod-schema'
 
-const source = z.discriminatedUnion('kind', [
-  z.strictObject({
-    kind: z.enum(['assistant', 'user']),
-    messageId: z.string().min(1),
-    turnId: z.string().optional(),
-    // UTF-16 offsets in the rendered passage. Markdown delimiters do not count.
-    startOffset: z.number().int().nonnegative(),
-    endOffset: z.number().int().positive()
-  }),
-  z.strictObject({
-    kind: z.enum(['file', 'markdown', 'terminal']),
-    label: z.string()
-  })
-])
-
-export const nativeChatAnnotations = z
-  .array(
+export const nativeChatAnnotations = lazyZodSchema(() => {
+  const source = z.discriminatedUnion('kind', [
     z.strictObject({
-      id: z.string().min(1),
-      text: z.string().min(1),
-      annotation: z.string().optional(),
-      context: z.string().optional(),
-      source
+      kind: z.enum(['assistant', 'user']),
+      messageId: z.string().min(1),
+      turnId: z.string().optional(),
+      // UTF-16 offsets in the rendered passage. Markdown delimiters do not count.
+      startOffset: z.number().int().nonnegative(),
+      endOffset: z.number().int().positive()
+    }),
+    z.strictObject({
+      kind: z.enum(['file', 'markdown', 'terminal']),
+      label: z.string()
     })
-  )
-  .refine(
-    (items) =>
-      new Set(items.map((item) => item.id)).size === items.length &&
-      items.every(
-        ({ source }) => !('startOffset' in source) || source.startOffset < source.endOffset
-      )
-  )
+  ])
+
+  return z
+    .array(
+      z.strictObject({
+        id: z.string().min(1),
+        text: z.string().min(1),
+        annotation: z.string().optional(),
+        context: z.string().optional(),
+        source
+      })
+    )
+    .refine(
+      (items) =>
+        new Set(items.map((item) => item.id)).size === items.length &&
+        items.every(
+          ({ source }) => !('startOffset' in source) || source.startOffset < source.endOffset
+        )
+    )
+})
 
 export type NativeChatAnnotation = z.infer<typeof nativeChatAnnotations>[number]
 

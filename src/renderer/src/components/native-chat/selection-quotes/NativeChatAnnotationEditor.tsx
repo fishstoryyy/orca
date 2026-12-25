@@ -50,7 +50,7 @@ export function NativeChatAnnotationEditor({
         rows={2}
         aria-label={placeholder}
         placeholder={placeholder}
-        className="max-h-40 min-h-14 resize-none px-2 py-1.5"
+        className="max-h-40 min-h-14 resize-none"
         value={value}
         disabled={busy}
         onChange={(event) => {
@@ -80,15 +80,9 @@ export function NativeChatAnnotationEditor({
             disabled={busy}
             onClick={async () => {
               setBusy(true)
-              try {
-                if (!(await send(value.trim()))) {
-                  setFailed(true)
-                }
-              } catch {
-                setFailed(true)
-              } finally {
-                setBusy(false)
-              }
+              const accepted = await send(value.trim()).catch(() => false)
+              setBusy(false)
+              setFailed(!accepted)
             }}
           >
             {t('components.native-chat.annotation.send', 'Send only this')}
