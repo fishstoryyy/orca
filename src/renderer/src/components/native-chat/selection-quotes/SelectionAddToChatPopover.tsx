@@ -12,10 +12,17 @@ const DOUBLE_CLICK_SETTLE_MS = 500
 
 type QuoteRequest = {
   text: string
+  selectedText?: string
+  editor?: (close: () => void) => React.ReactNode
   anchor: { getBoundingClientRect: () => DOMRect; contextElement?: Element }
 }
 
-export type QuotableSelection = { text: string; range: Range }
+export type QuotableSelection = {
+  text: string
+  selectedText?: string
+  range: Range
+  editor?: QuoteRequest['editor']
+}
 
 /** Offers "Add to chat" beside a settled selection inside `rootRef` that `readQuotable` accepts. */
 export function SelectionAddToChatPopover({
@@ -31,7 +38,7 @@ export function SelectionAddToChatPopover({
   /** Runs once per changed selection, before the offer is read. */
   onSelectionSettled?: (root: HTMLElement) => void
   /** `button` is where the offer was clicked, for a surface that opens a menu from it. */
-  onAdd: (text: string, button: DOMRect) => void
+  onAdd: (text: string, button: DOMRect, selectedText: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [request, setRequest] = useState<QuoteRequest | null>(null)
@@ -95,6 +102,8 @@ export function SelectionAddToChatPopover({
         const dy = (point?.y ?? end.top) - held.top
         show({
           text,
+          selectedText: quotable.selectedText,
+          editor: quotable.editor,
           anchor: {
             getBoundingClientRect: () => {
               const now = range.getBoundingClientRect()
@@ -107,6 +116,9 @@ export function SelectionAddToChatPopover({
       }, delay)
     }
     const onMouseUp = (event: MouseEvent): void => {
+      if (event.target instanceof Node && contentRef.current?.contains(event.target)) {
+        return
+      }
       if (event.button === 0) {
         offer(
           { x: event.clientX, y: event.clientY },
@@ -114,7 +126,11 @@ export function SelectionAddToChatPopover({
         )
       }
     }
-    const onKeyUp = (): void => offer(null)
+    const onKeyUp = (): void => {
+      if (!contentRef.current?.contains(document.activeElement)) {
+        offer(null)
+      }
+    }
     const onSelectionChange = (event: Event): void => {
       if (isSelectionChangeFromCopyClamp(document, event)) {
         resetBaseline()
@@ -122,6 +138,9 @@ export function SelectionAddToChatPopover({
       }
       if (!movedSinceBaseline && !isSameSelection(baseline, readSelectionEnds())) {
         movedSinceBaseline = true
+      }
+      if (contentRef.current?.contains(document.activeElement)) {
+        return
       }
       if (offered !== null && readLatestQuotable(root)?.text !== offered) {
         show(null)
@@ -131,15 +150,24 @@ export function SelectionAddToChatPopover({
     document.addEventListener('selectionchange', onSelectionChange)
     window.addEventListener('mouseup', onMouseUp)
     document.addEventListener('keyup', onKeyUp)
-    window.addEventListener('blur', close)
-    const removeResizeListener = addViewportSizeChangeListener(close)
+    // A soft keyboard resize or app switch must not discard a comment in progress.
+    const closeIdleOffer = () => {
+      if (
+        !contentRef.current?.querySelector('textarea')?.value &&
+        !contentRef.current?.contains(document.activeElement)
+      ) {
+        close()
+      }
+    }
+    window.addEventListener('blur', closeIdleOffer)
+    const removeResizeListener = addViewportSizeChangeListener(closeIdleOffer)
     return () => {
       close()
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('selectionchange', onSelectionChange)
       window.removeEventListener('mouseup', onMouseUp)
       document.removeEventListener('keyup', onKeyUp)
-      window.removeEventListener('blur', close)
+      window.removeEventListener('blur', closeIdleOffer)
       removeResizeListener()
     }
   }, [enabled, rootRef])
@@ -154,28 +182,42 @@ export function SelectionAddToChatPopover({
           side="top"
           sideOffset={6}
           collisionPadding={8}
+          tone={request.editor ? 'panel' : undefined}
           hideWhenDetached
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           // Keeps the selection, and the focus, where they are until the quote is taken.
-          onMouseDown={(event) => event.preventDefault()}
+          onMouseDown={request.editor ? undefined : (event) => event.preventDefault()}
           // Never takes focus itself, so it must not keep the composer from taking it.
-          data-focus-behavior="page"
+          data-focus-behavior={request.editor ? undefined : 'page'}
         >
-          <div className="p-0.5">
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={(event) => {
-                // Taken or not (the composer may have locked since), the offer is spent.
-                setRequest(null)
-                onAdd(request.text, event.currentTarget.getBoundingClientRect())
-              }}
-            >
-              <Quote />
-              {t('components.native-chat.addSelectionToChat', 'Add to chat')}
-            </Button>
-          </div>
+          {request.editor ? (
+            request.editor(() => {
+              setRequest((current) => (current === request ? null : current))
+              if (contentRef.current?.contains(document.activeElement)) {
+                window.getSelection()?.removeAllRanges()
+              }
+            })
+          ) : (
+            <div className="p-0.5">
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={(event) => {
+                  // Taken or not (the composer may have locked since), the offer is spent.
+                  setRequest(null)
+                  onAdd(
+                    request.text,
+                    event.currentTarget.getBoundingClientRect(),
+                    request.selectedText ?? request.text
+                  )
+                }}
+              >
+                <Quote />
+                {t('components.native-chat.addSelectionToChat', 'Add to chat')}
+              </Button>
+            </div>
+          )}
         </PopoverContent>
       ) : null}
     </Popover>

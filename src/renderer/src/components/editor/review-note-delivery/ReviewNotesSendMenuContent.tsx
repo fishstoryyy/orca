@@ -1,3 +1,4 @@
+import type { WorkspaceQuote } from '@/components/native-chat/selection-quotes/add-to-chat-point-menu'
 import { useAppStateViewActive } from '@/store/retained-views/app-state-view'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
@@ -41,6 +42,7 @@ import { useNotesSendTargets } from './use-notes-send-targets'
 export function ReviewNotesSendMenuContent({
   worktreeId,
   groupId,
+  selections,
   prompt,
   placement,
   promptDelivery = 'submit-after-ready',
@@ -53,6 +55,7 @@ export function ReviewNotesSendMenuContent({
 }: {
   worktreeId: string
   groupId: string
+  selections?: readonly WorkspaceQuote[]
   prompt: string
   /** The other workspace showing these notes, whose agents get their own spelling of the paths. */
   placement?: { workspaceId: string; prompt: string } | null
@@ -140,7 +143,7 @@ export function ReviewNotesSendMenuContent({
       return
     }
     if (mode === 'add-to-chat') {
-      void addQuoteToAgent(workspaceId, target.messageTarget, prompt).then((result) => {
+      void addQuoteToAgent(workspaceId, target.messageTarget, prompt, selections).then((result) => {
         if (result.status !== 'sent') {
           toast.info(
             activeAgentNotesSendFailureMessage(result.status, {

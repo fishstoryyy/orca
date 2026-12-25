@@ -254,7 +254,7 @@ export function moveNativeChatComposerDraft(
   }
   const source = readNativeChatComposerDraft(sourceScope)
   movePendingInput(sourceScope, destinationScope)
-  if (source.text !== '' || source.images.length > 0) {
+  if (source.text !== '' || source.images.length > 0 || source.annotations?.length) {
     const durable = appendToNativeChatComposerDraft(destinationScope, source, owner, position)
     const destination = records.get(destinationScope)
     if (!durable && destination) {

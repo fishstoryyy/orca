@@ -1,3 +1,5 @@
+import type { WorkspaceQuote } from './add-to-chat-point-menu'
+import { makeAnnotation, addDraftAnnotation } from './native-chat-annotation-draft'
 // "Add to chat" from a file, preview or terminal: the selection goes, unsent, to the agent the user picks.
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { isStructuredTab } from '../../../../../shared/agent-session/view/structured-agent-session-tab'
@@ -54,14 +56,24 @@ export function workspaceChatTargetFor(
 export function addQuoteToWorkspaceChat(
   worktreeId: string,
   target: AgentMessageTarget,
-  quote: string
+  quote: string,
+  selections?: readonly WorkspaceQuote[]
 ): boolean {
   const state = useAppStore.getState()
   const chat = workspaceChatTargetFor(state, worktreeId, target)
   if (!chat) {
     return false
   }
-  appendQuoteToChatDraft(chat.scopeKey, quote)
+  if (selections?.length) {
+    for (const { kind, label, text } of selections) {
+      addDraftAnnotation(
+        chat.scopeKey,
+        makeAnnotation(chat.scopeKey, { text, source: { kind, label } })
+      )
+    }
+  } else {
+    appendQuoteToChatDraft(chat.scopeKey, quote)
+  }
   const { tab, chatLeafId } = chat
   if (!chatLeafId) {
     activateStructuredAgentSessionTab({ worktreeId, tabId: tab.id })
@@ -89,9 +101,10 @@ function revealTerminalPane(worktreeId: string, tab: Tab, leafId: string): void 
 export async function addQuoteToAgent(
   worktreeId: string,
   target: AgentMessageTarget,
-  quote: string
+  quote: string,
+  selections?: readonly WorkspaceQuote[]
 ): Promise<ActiveAgentNotesSendResult> {
-  if (addQuoteToWorkspaceChat(worktreeId, target, quote)) {
+  if (addQuoteToWorkspaceChat(worktreeId, target, quote, selections)) {
     return { status: 'sent' }
   }
   if (target.kind !== 'terminal') {

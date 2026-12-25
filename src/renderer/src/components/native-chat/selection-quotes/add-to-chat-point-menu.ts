@@ -2,7 +2,13 @@
 // can open it without loading the menu's components.
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 
-export type AddToChatSource = { worktreeId: string; quote: string; launchSource: LaunchSource }
+export type WorkspaceQuote = { kind: 'file' | 'markdown' | 'terminal'; label: string; text: string }
+export type AddToChatSource = {
+  selections?: readonly WorkspaceQuote[]
+  worktreeId: string
+  quote: string
+  launchSource: LaunchSource
+}
 
 type PointMenu = AddToChatSource & { x: number; y: number }
 export type OpenPointMenu = PointMenu & { returnFocus: HTMLElement | null; cancelled: boolean }

@@ -1,3 +1,7 @@
+import {
+  nativeChatAnnotations,
+  type NativeChatAnnotation
+} from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 // Use IndexedDB so drafts do not compete with settings for localStorage quota.
 
 import type { JSONContent } from '@tiptap/react'
@@ -30,6 +34,7 @@ export type NativeChatComposerTargetSelection = StructuredAgentSessionTargetSele
 
 export type NativeChatComposerDraft = {
   readonly text: string
+  readonly annotations?: readonly NativeChatAnnotation[]
   readonly pastedTextFiles?: Readonly<Record<string, string>>
   /** The editor's document for exactly `text`; dropped when the text changes without one. */
   readonly document?: JSONContent
@@ -187,11 +192,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** Only the editor's own root node is restored; anything else falls back to the plain text. */
-function isEditorDocument(value: unknown): value is JSONContent {
-  return isRecord(value) && value.type === 'doc'
-}
-
 function parseImage(value: unknown): NativeChatComposerDraftImage | null {
   if (!isRecord(value)) {
     return null
@@ -272,13 +272,13 @@ export function parseStoredNativeChatComposerDraft(
         )
       )
     : undefined
+  const annotations = value.annotations
+    ? nativeChatAnnotations.safeParse(value.annotations).data
+    : undefined
   const owner = parseOwner(value.owner)
   const span = value.paneTransferSpan
-  const parsedDocument = isEditorDocument(document) ? document : undefined
-  const rawSkillOrigin =
-    typeof value.skillOrigin === 'string' && value.skillOrigin !== ''
-      ? value.skillOrigin
-      : undefined
+  const parsedDocument = isRecord(document) && document.type === 'doc' ? document : undefined
+  const rawSkillOrigin = typeof value.skillOrigin === 'string' ? value.skillOrigin : undefined
   const skillOrigin =
     rawSkillOrigin && isNativeChatDocumentPickedSkill(rawSkillOrigin, text, parsedDocument)
       ? rawSkillOrigin
@@ -289,6 +289,7 @@ export function parseStoredNativeChatComposerDraft(
     : undefined
   return {
     text,
+    ...(annotations?.length ? { annotations } : {}),
     ...(pastedTextFiles ? { pastedTextFiles } : {}),
     ...(parsedDocument ? { document: parsedDocument } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
@@ -325,6 +326,7 @@ export function removeLegacyLocalStorageNativeChatComposerDrafts(): void {
 
 export type NativeChatComposerDraftChange = {
   text?: string
+  annotations?: readonly NativeChatAnnotation[]
   pastedTextFiles?: Readonly<Record<string, string>>
   /** Present, even as undefined, to replace the document. */
   document?: JSONContent

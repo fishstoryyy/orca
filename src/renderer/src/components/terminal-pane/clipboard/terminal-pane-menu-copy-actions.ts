@@ -1,3 +1,4 @@
+import type { AddToChatSource } from '../../native-chat/selection-quotes/add-to-chat-point-menu'
 import { toast } from 'sonner'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
@@ -28,7 +29,7 @@ export const terminalPaneMenuAddToChat = (
   pane: ManagedPane | null,
   tabId: string,
   worktreeId: string
-): { worktreeId: string; quote: string } | null => {
+): Omit<AddToChatSource, 'launchSource'> | null => {
   const text = pane ? readTerminalClipboardSelection(pane.terminal).replace(/\s+$/, '') : ''
   if (!text.trim()) {
     return null
@@ -44,6 +45,7 @@ export const terminalPaneMenuAddToChat = (
       worktreeId === FLOATING_TERMINAL_WORKTREE_ID
         ? (state.activeWorktreeId ?? worktreeId)
         : worktreeId,
+    selections: [{ kind: 'terminal', label: title, text }],
     quote: formatNativeChatQuote(`${title}\n${fencedCode(text)}`)
   }
 }

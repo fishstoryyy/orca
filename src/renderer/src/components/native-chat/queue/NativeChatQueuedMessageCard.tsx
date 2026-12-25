@@ -3,7 +3,6 @@ import {
   NativeChatReplyQuoteChip,
   nativeChatReplySummaryOmits
 } from '../composer/reply/NativeChatReplyQuoteChip'
-import { nativeChatReplyQuoteOf } from '../composer/reply/native-chat-reply-quote'
 import type { QueuedMessageDragPresentation } from '@/components/native-chat/queue/NativeChatQueuedMessageRows'
 import { useId, useState } from 'react'
 import { AlertCircle, ListEnd, Pencil, Trash2 } from 'lucide-react'
@@ -49,7 +48,7 @@ import {
 } from '@/components/native-chat/queue/editing/NativeChatQueuedMessageComposer'
 import type { QueuedMessageInlineEditor } from '@/components/native-chat/queue/editing/native-chat-queued-edit-session'
 import { nativeChatImageLabelCopy } from '@/components/native-chat/media/images/native-chat-image-label'
-import { QueuedMessageFullText } from '@/components/native-chat/queue/NativeChatQueuedMessageFullText'
+import { QueuedMessageFullText, queuedMessageTextParts } from './NativeChatQueuedMessageFullText'
 import { QueuedMessageExpandToggle } from '@/components/native-chat/queue/NativeChatQueuedMessageExpandToggle'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
@@ -149,11 +148,9 @@ export function NativeChatQueuedMessageCard({
 }): React.JSX.Element {
   const t = useTranslate()
   const caption = queuedMessageCardCaption(card, agentName, statedFailures, t, agentWorking)
-  const cardText = queuedMessageCardLine(card, nativeChatImageLabelCopy(t))
-  // A reply's card leads with the user's own words; its quote sits under them, muted, and opens
-  // in full so the user can check what the agent will read.
-  const replyQuote = nativeChatReplyQuoteOf(cardText)
-  const line = replyQuote ? replyQuote.rest.trim() : cardText
+  const { line, replyQuote, annotations, preview } = queuedMessageTextParts(
+    queuedMessageCardLine(card, nativeChatImageLabelCopy(t))
+  )
   const returned = card.state === 'returned'
   const attention = queuedMessageCardNeedsAttention(card)
   const failed = attention && caption !== null
@@ -290,12 +287,12 @@ export function NativeChatQueuedMessageCard({
         >
           {sender}
           {expanded ? (
-            <QueuedMessageFullText id={textId} text={line} quote={replyQuote} />
+            <QueuedMessageFullText id={textId} {...{ annotations, line, replyQuote }} />
           ) : (
             <>
-              {line ? (
-                <p ref={measureLine} className="truncate text-sm text-foreground" title={line}>
-                  {line}
+              {preview ? (
+                <p ref={measureLine} className="truncate text-sm text-foreground" title={preview}>
+                  {preview}
                 </p>
               ) : null}
               {replyQuote ? (
@@ -371,6 +368,7 @@ export function NativeChatQueuedMessageCard({
             />
           ) : null}
           {expanded ||
+          annotations ||
           clipped ||
           (replyQuote && (quoteClipped || nativeChatReplySummaryOmits(replyQuote))) ? (
             <QueuedMessageExpandToggle

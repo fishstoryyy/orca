@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  type RefObject,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { translate } from '@/i18n/i18n'
 import { hiddenCharacterRemovalNotice } from '../../../../../../shared/text/prompt-hidden-characters'
 import {
@@ -173,4 +181,16 @@ export function useNativeChatComposerError(
     [sessionKey, shown]
   )
   return { composerError, reportComposerError }
+}
+
+export function useComposerNoticeLayout(
+  root: RefObject<HTMLDivElement | null>,
+  hasNotices: boolean
+) {
+  useLayoutEffect(() => {
+    const sibling = root.current?.parentElement
+    if (sibling?.hasAttribute('data-native-chat-composer-dock-sibling')) {
+      sibling.toggleAttribute('data-composer-has-notices', hasNotices)
+    }
+  }, [root, hasNotices])
 }

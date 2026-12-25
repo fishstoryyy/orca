@@ -136,6 +136,7 @@ export function updateNativeChatComposerDraft(
         Object.entries(sourcePasted).filter(([id]) => text.includes(nativeChatPastedTextToken(id)))
       )
     : undefined
+  const annotations = change.annotations ?? current.annotations
   const images = change.images ?? current.images
   const unsavedText = change.unsavedText ?? current.unsavedText
   const candidateOrigin =
@@ -152,6 +153,7 @@ export function updateNativeChatComposerDraft(
     'targetSelection' in change ? change.targetSelection : current.targetSelection
   if (
     !position &&
+    annotations === current.annotations &&
     targetSelection === current.targetSelection &&
     skillOrigin === current.skillOrigin &&
     text === current.text &&
@@ -165,7 +167,7 @@ export function updateNativeChatComposerDraft(
     }
     return
   }
-  if (text === '' && images.length === 0 && !targetSelection) {
+  if (text === '' && images.length === 0 && !annotations?.length && !targetSelection) {
     installNativeChatDraftRecord(scopeKey)
     reconcileRestoredImageChecks(scopeKey, [])
     notifyScope(scopeKey)
@@ -179,6 +181,7 @@ export function updateNativeChatComposerDraft(
   const owner = ownerForDraftSave(scopeKey, current.owner ?? change.owner)
   const record: DraftRecord = {
     text,
+    ...(annotations?.length ? { annotations } : {}),
     ...(pastedTextFiles && Object.keys(pastedTextFiles).length ? { pastedTextFiles } : {}),
     ...(document ? { document } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
@@ -222,7 +225,7 @@ export function appendToNativeChatComposerDraft(
     ? withIndependentNativeChatComposerDraft
     : withNativeChatComposerDraftAddition
   const compose = (base: StoredNativeChatComposerDraft) => ({ ...base, ...add(base, placed) })
-  const { text, images, document, skillOrigin, pastedTextFiles } = compose({
+  const { text, images, annotations, document, skillOrigin, pastedTextFiles } = compose({
     ...current,
     savedAt: 0
   })
@@ -231,6 +234,7 @@ export function appendToNativeChatComposerDraft(
     {
       text,
       images,
+      annotations,
       document,
       skillOrigin,
       pastedTextFiles,

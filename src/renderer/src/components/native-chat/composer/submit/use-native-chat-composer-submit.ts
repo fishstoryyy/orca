@@ -6,8 +6,10 @@ import { useNativeChatViewState } from '../../pane/ownership/native-chat-view-me
 import { translate } from '@/i18n/i18n'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
-import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
-import type { NativeChatStructuredComposerSend } from './use-native-chat-structured-composer-send'
+import type {
+  NativeChatStructuredComposerTransport,
+  NativeChatStructuredComposerSend
+} from './native-chat-structured-composer-transport'
 import type { NativeChatComposerImageAttachment } from '../../attachments/chips/native-chat-image-attachment'
 import { nativeChatImagesHoldSend } from '../../attachments/chips/native-chat-image-reattach'
 import {
@@ -252,7 +254,12 @@ export function useNativeChatComposerSubmit(args: {
         }
       } else if (!structuredTransport) {
         sendPty()
-      } else if (!disabled && draft.trim() === '' && imageAttachments.length === 0) {
+      } else if (
+        !disabled &&
+        draft.trim() === '' &&
+        imageAttachments.length === 0 &&
+        !readNativeChatComposerDraft(draftScopeKey).annotations?.length
+      ) {
         submitEmpty?.()
       } else if (!disabled) {
         if (intent) {

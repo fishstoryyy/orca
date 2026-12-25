@@ -1,3 +1,4 @@
+import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatAfterStopSend } from './submit/native-chat-composer-target'
 import type { NativeChatOptimisticSendOutcome } from '../session/terminal/delivery/native-chat-optimistic-send-outcome'
@@ -117,6 +118,8 @@ export type NativeChatComposerProps = {
 }
 
 export type NativeChatComposerHandle = {
+  annotationScope?: string
+  sendAnnotation?: (item: NativeChatAnnotation) => Promise<boolean>
   resend?: (text: string, imagePaths?: string[]) => boolean
   insertAgentReferences: (references: OrchestrationAgentReference[]) => boolean
   isComposing?: () => boolean
