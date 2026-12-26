@@ -1,3 +1,4 @@
+import { readableAnnotationReferences } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
 import { readableNativeChatAnnotations } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import { translate } from '@/i18n/i18n'
 import { agentMessageTranscriptText } from '../../../../../../shared/agent-session/view/messages/agent-message-display-text'
@@ -52,6 +53,9 @@ export function nativeChatRowCopyText(message: NativeChatMessage): string {
   }
   if (!message.from || !(message.role === 'user' || message.agentStart)) {
     const text = nativeChatMessageCopyText(message, nativeChatStoppedBeforeStartLabel())
+    if (message.role === 'assistant') {
+      return readableAnnotationReferences(text)
+    }
     return message.role === 'user' && !message.asker ? readableNativeChatAnnotations(text) : text
   }
   const text = agentMessageTranscriptText(message.blocks, message.from, message.shortened)

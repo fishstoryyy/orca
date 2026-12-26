@@ -1,3 +1,4 @@
+import { annotationContextText } from './native-chat-annotation-range'
 import { sliceTailAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
 import { useRef, useState } from 'react'
 import { ArrowUpRight, Quote, X } from 'lucide-react'
@@ -11,9 +12,7 @@ import { NativeChatAnnotationEditor } from './NativeChatAnnotationEditor'
 import { useNativeChatAnnotationHighlights } from './use-native-chat-annotation-highlights'
 
 function QuoteLabel({ item }: { item: NativeChatAnnotation }) {
-  const context = item.context
-    ?.replace(/^(?:[-+*]|\d+[.)]|#{1,6})\s+/u, '')
-    .replace(/(\*\*|__|`)(.+?)\1/gu, '$2')
+  const context = annotationContextText(item)
   const position = context?.indexOf(item.text) ?? -1
   const before = position > 0 ? context?.slice(0, position) : undefined
   const after = position === 0 ? context?.slice(item.text.length) : undefined
@@ -35,11 +34,18 @@ export function NativeChatSentAnnotations({ items }: { items?: readonly NativeCh
   }
   return (
     <div className="my-1 min-w-0 space-y-1">
-      {items.map((item) => (
-        <div key={item.id} className="min-w-0 border-l-2 border-border pl-2">
+      {items.map((item, index) => (
+        <div
+          key={item.id}
+          data-sent-annotation={item.id}
+          className="min-w-0 border-l-2 border-border pl-2"
+        >
           <details>
             <summary className="flex min-w-0 items-center gap-1.5 rounded-sm hover:bg-accent">
               <Quote className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+              {items.length > 1 ? (
+                <span className="text-xs tabular-nums text-muted-foreground">{index + 1}</span>
+              ) : null}
               <QuoteLabel item={item} />
             </summary>
             <div className="scrollbar-sleek max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground">
@@ -97,10 +103,14 @@ export function NativeChatAnnotationList({
                 variant="ghost-inset"
                 aria-label={t('components.native-chat.annotation.jump', 'Go to quoted message')}
                 onClick={(event) =>
-                  requestNativeChatMessageReveal(event.currentTarget, source, {
-                    probe: false,
-                    focus: true
-                  })
+                  requestNativeChatMessageReveal(
+                    event.currentTarget,
+                    { messageId: source.messageId, annotation: item },
+                    {
+                      probe: false,
+                      focus: true
+                    }
+                  )
                 }
               >
                 <ArrowUpRight />

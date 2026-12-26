@@ -24400,6 +24400,7 @@
       "addSelectionToChat": "Add to chat",
       "annotation": {
         "action": "Comment on selection",
+        "reference": "Quote {{number}}",
         "placeholder": "Add an optional comment…",
         "context": "Included context",
         "send": "Send only this",

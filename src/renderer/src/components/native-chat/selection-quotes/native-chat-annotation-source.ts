@@ -1,3 +1,5 @@
+import { fencedCode } from '../../editor/contextual-copy/selection-copy'
+import { annotationContentOffsets } from './native-chat-annotation-range'
 import {
   sliceAtCodeUnitLimit,
   sliceTailAtCodeUnitLimit
@@ -40,7 +42,12 @@ export function chatAnnotationSource(
     block && root.contains(block) && text.length <= 480
       ? selectionContext(root, block, edges.last, range, text, messageText)
       : undefined
-  return { text, context, source: { kind, messageId, turnId, startOffset, endOffset } }
+  const contentOffsets = annotationContentOffsets(root, startOffset, endOffset)
+  return {
+    text,
+    context,
+    source: { kind, messageId, turnId, startOffset, endOffset, contentOffsets }
+  }
 }
 
 function visibleText(element: Element, root: HTMLElement) {
@@ -49,27 +56,54 @@ function visibleText(element: Element, root: HTMLElement) {
   return serializeVisibleRangeText(range, root)
 }
 
-// Only restore punctuation around verified visible words. Never copy link destinations or hidden markup.
-function originalLine(markdown: string | null, visible: string) {
+// Restore only contiguous lines verified against the selection. Never import hidden link targets.
+function originalPassage(markdown: string | null, visible: string) {
   if (!markdown || !visible || visible.length > 480 || markdown.length > 100000) {
     return undefined
   }
+  const selected = visible
+    .split(/\r?\n/u)
+    .map((line) => line.trim().replace(/^(?:[-+*]|\d+[.)])\s+/u, ''))
+    .filter(Boolean)
+  if (!selected.length || selected.length > 16) {
+    return undefined
+  }
+  const lines = markdown.split(/\r?\n/u)
   let match: string | undefined
-  for (const line of markdown.split(/\r?\n/)) {
-    const trimmed = line.trim()
-    if (trimmed.length > 540) {
+  const plain = lines.map((line) =>
+    line.length > 540
+      ? null
+      : line
+          .trim()
+          .replace(/^(?:[-+*]|\d+[.)]|#{1,6})\s+/u, '')
+          .replace(/(\*\*|__|`|~~|\*)(.+?)\1/gu, '$2')
+  )
+  for (const [index, first] of plain.entries()) {
+    if (first !== selected[0]) {
       continue
     }
-    const plain = trimmed
-      .replace(/^(?:[-+*]|\d+[.)]|#{1,6})\s+/u, '')
-      .replace(/(\*\*|__|`|~~|\*)(.+?)\1/gu, '$2')
-    if (plain !== visible) {
+    let end = index
+    for (let i = 1; i < selected.length; i++) {
+      end++
+      if (plain[end] === '') {
+        end++
+      }
+      if (plain[end] !== selected[i]) {
+        end = -1
+        break
+      }
+    }
+    if (end === -1) {
       continue
     }
-    if (match !== undefined && match !== trimmed) {
+    const excerpt = lines
+      .slice(index, end + 1)
+      .join('\n')
+      .trim()
+    if (match !== undefined && match !== excerpt) {
       return undefined
     }
-    match = trimmed
+    match = excerpt
   }
   return match !== visible ? match : undefined
 }
@@ -105,13 +139,19 @@ function selectionContext(
     }
   }
   if (!block.contains(last)) {
-    return undefined
+    return originalPassage(markdown, text)
   }
   const visible = visibleText(block, root)
   const words = visible.trim()
+  if (block.tagName === 'PRE' && words === text) {
+    const language = block
+      .closest('[data-native-chat-code-block]')
+      ?.querySelector<HTMLElement>('[data-code-language]')?.dataset.codeLanguage
+    return fencedCode(visible, language && /^[a-z0-9#+.-]{1,32}$/iu.test(language) ? language : '')
+  }
   const unique = words.includes(text) && words.indexOf(text) === words.lastIndexOf(text)
   if (unique && block.tagName !== 'PRE' && (words === text || words.length <= 200)) {
-    const line = originalLine(markdown, words)
+    const line = originalPassage(markdown, words)
     if (line && (words === text || line.includes(text))) {
       return line
     }
@@ -161,26 +201,4 @@ function selectionContext(
   )
   const context = `${before}${text}${after}`
   return context.trim() === text ? undefined : context
-}
-
-export function annotationRange(root: Element, item: NativeChatAnnotation) {
-  if (!('messageId' in item.source)) {
-    return null
-  }
-  const { startOffset, endOffset } = item.source
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  const range = document.createRange()
-  let offset = 0
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const end = offset + (node.nodeValue?.length ?? 0)
-    if (startOffset >= offset && startOffset < end) {
-      range.setStart(node, startOffset - offset)
-    }
-    if (endOffset <= end) {
-      range.setEnd(node, endOffset - offset)
-      return range.toString().replace(/\s/g, '') === item.text.replace(/\s/g, '') ? range : null
-    }
-    offset = end
-  }
-  return null
 }
