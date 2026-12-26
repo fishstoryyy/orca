@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ArrowUpRight, Quote, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverTrigger } from '@/components/ui/popover'
@@ -8,13 +8,45 @@ import { requestNativeChatMessageReveal } from '../composer/reply/native-chat-re
 import { changeDraftAnnotation, useDraftAnnotations } from './native-chat-annotation-draft'
 import { NativeChatAnnotationEditor } from './NativeChatAnnotationEditor'
 import { useNativeChatAnnotationHighlights } from './use-native-chat-annotation-highlights'
+import { useNativeChatClippedLine } from '../queue/use-native-chat-clipped-line'
+import { QueuedMessageExpandToggle } from '../queue/NativeChatQueuedMessageExpandToggle'
 
-function QuoteLabel({ item }: { item: NativeChatAnnotation }) {
+function QuoteText({ item }: { item: NativeChatAnnotation }) {
   return (
-    <span className="block truncate text-xs text-muted-foreground">
+    <>
       {'label' in item.source ? <>{item.source.label} · </> : null}
       <span className="font-medium">“{item.text}”</span>
-    </span>
+    </>
+  )
+}
+
+function SentQuote({ item, number }: { item: NativeChatAnnotation; number?: number }) {
+  const id = useId()
+  const [expanded, setExpanded] = useState(false)
+  const [clipped, measure] = useNativeChatClippedLine(false)
+  return (
+    <div className="flex min-w-0 items-baseline gap-1.5 text-xs text-muted-foreground">
+      <Quote className="size-3 shrink-0 self-start mt-0.5" aria-hidden />
+      {number ? <span className="tabular-nums">{number}</span> : null}
+      <span
+        id={id}
+        ref={expanded ? undefined : measure}
+        className={
+          expanded
+            ? 'scrollbar-sleek min-w-0 max-h-48 overflow-y-auto whitespace-pre-wrap break-words'
+            : 'truncate'
+        }
+      >
+        <QuoteText item={item} />
+      </span>
+      {clipped || item.text.includes('\n') ? (
+        <QueuedMessageExpandToggle
+          expanded={expanded}
+          controls={id}
+          onToggle={() => setExpanded(!expanded)}
+        />
+      ) : null}
+    </div>
   )
 }
 
@@ -30,18 +62,7 @@ export function NativeChatSentAnnotations({ items }: { items?: readonly NativeCh
           data-sent-annotation={item.id}
           className="min-w-0 border-l-2 border-border pl-2"
         >
-          <details>
-            <summary className="flex min-w-0 items-center gap-1.5 rounded-sm hover:bg-accent">
-              <Quote className="size-3 shrink-0 text-muted-foreground" aria-hidden />
-              {items.length > 1 ? (
-                <span className="text-xs tabular-nums text-muted-foreground">{index + 1}</span>
-              ) : null}
-              <QuoteLabel item={item} />
-            </summary>
-            <div className="scrollbar-sleek max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground">
-              {item.text}
-            </div>
-          </details>
+          <SentQuote item={item} number={items.length > 1 ? index + 1 : undefined} />
           {item.annotation ? (
             <p className="whitespace-pre-wrap break-words text-sm">{item.annotation}</p>
           ) : null}
@@ -117,7 +138,9 @@ export function NativeChatAnnotationList({
                   })}
                 >
                   <span className="block min-w-0 py-1 font-normal">
-                    <QuoteLabel item={item} />
+                    <span className="block truncate text-xs text-muted-foreground">
+                      <QuoteText item={item} />
+                    </span>
                     {item.annotation ? (
                       <span className="block truncate text-sm text-foreground">
                         {item.annotation}

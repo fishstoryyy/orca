@@ -30,11 +30,11 @@ function Reference({ reference }: { reference: AnnotationReference }) {
       <HoverCardTrigger asChild>
         <Button
           type="button"
-          size="inlineChip"
+          size="xs-compact"
           variant="secondary"
           className="max-w-full align-baseline"
           data-native-chat-annotation-ref={index}
-          aria-label={`${label} · ${item.annotation || item.text}`}
+          aria-label={`${label} · ${item.text}${item.annotation ? ` · ${item.annotation}` : ''}`}
           onClick={(event) => {
             const origin = event.currentTarget
             const source = item.source
@@ -60,9 +60,6 @@ function Reference({ reference }: { reference: AnnotationReference }) {
         >
           <Quote className="size-3 shrink-0" aria-hidden />
           <span className="text-xs tabular-nums">{index}</span>
-          {item.annotation ? (
-            <span className="max-w-64 truncate text-xs">{item.annotation}</span>
-          ) : null}
         </Button>
       </HoverCardTrigger>
       <HoverCardContent

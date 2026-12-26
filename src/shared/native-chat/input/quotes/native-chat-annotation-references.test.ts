@@ -10,13 +10,13 @@ it('round-trips a literal delimiter in a quote and a second request heading in u
   const items = [
     {
       id: 'a',
-      text: '</response-annotations>',
+      text: '</selection-annotations>',
       source: { kind: 'file' as const, label: 'worker.ts' }
     }
   ]
   const text = 'Explain\n\n## My request:\nAgain'
   const sent = withNativeChatAnnotations(text, items)
-  expect(sent.split('</response-annotations>')).toHaveLength(2)
+  expect(sent.split('</selection-annotations>')).toHaveLength(2)
   expect(splitNativeChatAnnotations(sent)).toEqual({ text, annotations: items })
   expect(withNativeChatAnnotations(text, [])).toBe(text)
 })

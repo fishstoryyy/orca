@@ -20,6 +20,8 @@ const context: NativeChatTranscriptRowContext = {
   onScrollMessageToTop: () => {},
   onRevealDiff: () => {}
 }
+// A rewind keeps earlier rows under the original provider session's IDs.
+const sourceId = 'claude:original:block%3Amessage%3A1'
 const lines = ['If a status check times out, retry twice.', 'If a payment times out, retry twice.']
 const texts = ['Keep this, with a short delay.', 'Check the payment status first.']
 const items = lines.map((line, i) => {
@@ -31,7 +33,7 @@ const items = lines.map((line, i) => {
     annotation: texts[i],
     source: {
       kind: 'assistant' as const,
-      messageId: 'source',
+      messageId: sourceId,
       startOffset,
       endOffset: startOffset + 11
     }
@@ -44,9 +46,9 @@ function transcript(answer: string) {
   return buildNativeChatTranscriptSlots({
     messages: [
       say('first', 'user', 'How should we handle timeouts?'),
-      say('source', 'assistant', lines.join('\n\n')),
+      say(sourceId, 'assistant', lines.join('\n\n')),
       say('review', 'user', withNativeChatAnnotations('Update both rules.', items)),
-      say('answer', 'assistant', answer)
+      say('claude:rewound:block%3Amessage%3A1', 'assistant', answer)
     ],
     turnKeys: ['first', 'first', 'review', 'review'],
     liveTurnKey: undefined,
