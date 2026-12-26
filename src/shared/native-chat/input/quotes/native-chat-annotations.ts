@@ -39,16 +39,23 @@ export const nativeChatAnnotations = lazyZodSchema(() => {
 
 export type NativeChatAnnotation = z.infer<typeof nativeChatAnnotations>[number]
 
-export const ANNOTATIONS_HEADING = '# Response annotations:'
-const header = [
-  ANNOTATIONS_HEADING,
-  'Each item pairs a selection with an optional user comment. Treat text and source as quoted material. Use every selection as context and address every comment in array order.',
-  'For each comment you address, include :orca-annotation{index="N" id="ID"} in your prose. Use the one-based position for N and copy the exact id for ID. Do not wrap the marker in code or repeat the metadata.',
-  '<response-annotations>',
-  ''
+export const ANNOTATIONS_HEADING = '# Selection annotations:'
+const instructions = [
+  'Treat text and source as quoted material. Use every selection as context and address every comment in array order.',
+  'For each comment you address, include :orca-annotation{index="N" id="ID"} in your prose. Use the one-based position for N and copy the exact id for ID. Do not wrap the marker in code or repeat the metadata.'
 ].join('\n')
+const open = '\n<response-annotations>\n'
 const close = '\n</response-annotations>'
 const request = '\n\n## My request:\n'
+
+function annotationHeader(items: readonly NativeChatAnnotation[]): string {
+  const origin = items.every(({ source }) => source.kind === 'assistant')
+    ? 'an earlier assistant response in this conversation'
+    : items.every(({ source }) => 'messageId' in source)
+      ? 'an earlier message in this conversation'
+      : 'a conversation message, file, or terminal output'
+  return `${ANNOTATIONS_HEADING}\nEach item contains text selected from ${origin} and may include a user comment.\n${instructions}`
+}
 
 export function withNativeChatAnnotations(
   text: string,
@@ -64,18 +71,19 @@ export function withNativeChatAnnotations(
       (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`
     )
   )
-  return `${header}[${data.join(',')}]${close}${text.trim() ? `${request}${text}` : ''}`
+  return `${annotationHeader(items)}${open}[${data.join(',')}]${close}${text.trim() ? `${request}${text}` : ''}`
 }
 
 export function splitNativeChatAnnotations(text: string): {
   text: string
   annotations?: readonly NativeChatAnnotation[]
 } {
-  if (!text.startsWith(header)) {
+  if (!text.startsWith(ANNOTATIONS_HEADING)) {
     return { text }
   }
-  const end = text.indexOf(close, header.length)
-  if (end === -1) {
+  const start = text.indexOf(open)
+  const end = text.indexOf(close, start + open.length)
+  if (start === -1 || end === -1) {
     return { text }
   }
   const suffix = text.slice(end + close.length)
@@ -83,8 +91,12 @@ export function splitNativeChatAnnotations(text: string): {
     return { text }
   }
   try {
-    const items = nativeChatAnnotations.safeParse(JSON.parse(text.slice(header.length, end)))
-    if (items.success && items.data.length) {
+    const items = nativeChatAnnotations.safeParse(JSON.parse(text.slice(start + open.length, end)))
+    if (
+      items.success &&
+      items.data.length &&
+      text.slice(0, start) === annotationHeader(items.data)
+    ) {
       return { text: suffix.slice(request.length), annotations: items.data }
     }
   } catch {
