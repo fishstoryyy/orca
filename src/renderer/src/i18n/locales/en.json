@@ -24399,6 +24399,7 @@
       "editDeliveryNotice": "Edit",
       "addSelectionToChat": "Add to chat",
       "annotation": {
+        "action": "Comment on selection",
         "placeholder": "Add an optional comment…",
         "context": "Included context",
         "send": "Send only this",

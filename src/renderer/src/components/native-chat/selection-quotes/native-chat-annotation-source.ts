@@ -3,11 +3,13 @@ import {
   sliceTailAtCodeUnitLimit
 } from '../../../../../shared/text/surrogate-safe-text-slice'
 import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { serializeVisibleRangeText } from '../../../../../shared/markdown/markdown-math-selection'
 import { selectedTextEdges } from '../../../../../shared/native-chat/input/quotes/selection-edge-walker'
 
 export function chatAnnotationSource(
   range: Range,
-  text: string
+  text: string,
+  messageText: string | null = null
 ): Omit<NativeChatAnnotation, 'id'> | null {
   const edges = selectedTextEdges(range)
   const first = edges?.first.parentElement
@@ -35,21 +37,105 @@ export function chatAnnotationSource(
   const kind = root.closest('[data-native-chat-message-author="user"]') ? 'user' : 'assistant'
   const block = first?.closest<HTMLElement>('p,li,pre,td,th,blockquote,h1,h2,h3,h4,h5,h6')
   const context =
-    block && root.contains(block) && block.contains(edges.last) && text.length < 160
-      ? selectionContext(block, range, text)
+    block && root.contains(block) && text.length <= 480
+      ? selectionContext(root, block, edges.last, range, text, messageText)
       : undefined
   return { text, context, source: { kind, messageId, turnId, startOffset, endOffset } }
 }
 
-// Anchor repeated phrases to their actual occurrence, never to the first text match.
-function selectionContext(block: HTMLElement, range: Range, text: string) {
-  const visible = block.innerText
-  let start = visible.indexOf(text)
-  if (start === -1 || visible.trim() === text) {
+function visibleText(element: Element, root: HTMLElement) {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return serializeVisibleRangeText(range, root)
+}
+
+// Only restore punctuation around verified visible words. Never copy link destinations or hidden markup.
+function originalLine(markdown: string | null, visible: string) {
+  if (!markdown || !visible || visible.length > 480 || markdown.length > 100000) {
     return undefined
   }
-  if (start !== visible.lastIndexOf(text)) {
-    if (!block.contains(range.startContainer) || block.textContent !== visible) {
+  let match: string | undefined
+  for (const line of markdown.split(/\r?\n/)) {
+    const trimmed = line.trim()
+    if (trimmed.length > 540) {
+      continue
+    }
+    const plain = trimmed
+      .replace(/^(?:[-+*]|\d+[.)]|#{1,6})\s+/u, '')
+      .replace(/(\*\*|__|`|~~|\*)(.+?)\1/gu, '$2')
+    if (plain !== visible) {
+      continue
+    }
+    if (match !== undefined && match !== trimmed) {
+      return undefined
+    }
+    match = trimmed
+  }
+  return match !== visible ? match : undefined
+}
+
+function selectionContext(
+  root: HTMLElement,
+  block: HTMLElement,
+  last: Text,
+  range: Range,
+  text: string,
+  markdown: string | null
+) {
+  const cell = block.closest('td,th')
+  const row = cell?.closest('tr')
+  if (cell instanceof HTMLTableCellElement && row && row.contains(last) && root.contains(row)) {
+    const header = row.closest('table')?.tHead?.rows[0]
+    const selected = Array.from(row.cells).filter((column) => range.intersectsNode(column))
+    const columns = cell.cellIndex > 0 && row.cells[0] ? [row.cells[0], ...selected] : selected
+    const values = columns.map((column) => visibleText(column, root).trim())
+    const labels =
+      header && header !== row
+        ? columns.map((column) => {
+            const label = header.cells[column.cellIndex]
+            return label ? visibleText(label, root).trim() : ''
+          })
+        : []
+    const context = [labels, values]
+      .filter((fields) => fields.length)
+      .map((fields) => fields.join(' | '))
+      .join('\n')
+    if (context && context.length <= 480 && context !== text) {
+      return context
+    }
+  }
+  if (!block.contains(last)) {
+    return undefined
+  }
+  const visible = visibleText(block, root)
+  const words = visible.trim()
+  const unique = words.includes(text) && words.indexOf(text) === words.lastIndexOf(text)
+  if (unique && block.tagName !== 'PRE' && (words === text || words.length <= 200)) {
+    const line = originalLine(markdown, words)
+    if (line && (words === text || line.includes(text))) {
+      return line
+    }
+  }
+  if (words === text && text.length < 80 && !cell && block.tagName !== 'PRE') {
+    const adjacent = block.nextElementSibling ?? block.previousElementSibling
+    if (adjacent && root.contains(adjacent) && adjacent.matches('p,li,h1,h2,h3,h4,h5,h6')) {
+      const other = visibleText(adjacent, root).trim()
+      if (other && !other.includes(text)) {
+        return adjacent === block.nextElementSibling
+          ? `${text}\n${sliceAtCodeUnitLimit(other, 100)}`
+          : `${sliceTailAtCodeUnitLimit(other, 100)}\n${text}`
+      }
+    }
+  }
+  if (!words || words === text || text.length >= 160) {
+    return undefined
+  }
+  let start = visible.indexOf(text)
+  if (start === -1) {
+    return undefined
+  }
+  if (!unique) {
+    if (!block.contains(range.startContainer)) {
       return undefined
     }
     const prefix = range.cloneRange()
@@ -61,21 +147,20 @@ function selectionContext(block: HTMLElement, range: Range, text: string) {
       return undefined
     }
   }
-  const end = start + text.length
   const left = visible.slice(0, start)
-  const right = visible.slice(end)
+  const right = visible.slice(start + text.length)
   const previous = left.lastIndexOf(text)
   const next = right.indexOf(text)
   const before = sliceTailAtCodeUnitLimit(
     previous === -1 ? left : left.slice(previous + text.length).replace(/^[.!?。！？]\s*/u, ''),
-    160
+    96
   )
   const after = sliceAtCodeUnitLimit(
     next === -1 ? right : right.slice(0, next).replace(/([.!?。！？])\s[\s\S]*$/u, '$1'),
-    160
+    96
   )
-  const context = `${before}${text}${after}`.trim()
-  return context === text ? undefined : context
+  const context = `${before}${text}${after}`
+  return context.trim() === text ? undefined : context
 }
 
 export function annotationRange(root: Element, item: NativeChatAnnotation) {

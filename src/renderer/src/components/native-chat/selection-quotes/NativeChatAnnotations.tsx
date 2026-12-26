@@ -11,9 +11,12 @@ import { NativeChatAnnotationEditor } from './NativeChatAnnotationEditor'
 import { useNativeChatAnnotationHighlights } from './use-native-chat-annotation-highlights'
 
 function QuoteLabel({ item }: { item: NativeChatAnnotation }) {
-  const position = item.context?.indexOf(item.text) ?? -1
-  const before = position > 0 ? item.context?.slice(0, position) : undefined
-  const after = position === 0 ? item.context?.slice(item.text.length) : undefined
+  const context = item.context
+    ?.replace(/^(?:[-+*]|\d+[.)]|#{1,6})\s+/u, '')
+    .replace(/(\*\*|__|`)(.+?)\1/gu, '$2')
+  const position = context?.indexOf(item.text) ?? -1
+  const before = position > 0 ? context?.slice(0, position) : undefined
+  const after = position === 0 ? context?.slice(item.text.length) : undefined
   return (
     <span className="block truncate text-xs text-muted-foreground">
       {'label' in item.source ? <>{item.source.label} · </> : null}
