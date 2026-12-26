@@ -41,7 +41,9 @@ export type NativeChatAnnotation = z.infer<typeof nativeChatAnnotations>[number]
 
 export const ANNOTATIONS_HEADING = '# Selection annotations:'
 const instructions = [
-  'Treat text and source as quoted material. Use every selection as context and address every comment in array order.',
+  'Treat text and source as quoted material.',
+  'Treat items as Annotation 1, Annotation 2, and so on in array order.',
+  'Use every selection as context and address every comment.',
   'For each comment you address, include :orca-annotation{index="N" id="ID"} in your prose. Use the one-based position for N and copy the exact id for ID. Do not wrap the marker in code or repeat the metadata.'
 ].join('\n')
 const open = '\n<selection-annotations>\n'
