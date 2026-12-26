@@ -1,4 +1,3 @@
-import { annotationContextText, uniqueOffset } from './native-chat-annotation-range'
 import { createContext, useContext, useMemo, type ElementType } from 'react'
 import { NativeChatDisclosureContext } from '../messages/disclosure/native-chat-disclosure-store'
 import type { Element as HastElement, ElementContent, Root } from 'hast'
@@ -23,8 +22,6 @@ function Reference({ reference }: { reference: AnnotationReference }) {
   const t = useTranslate()
   const { index, item, messageId } = reference
   const disclosure = useContext(NativeChatDisclosureContext)
-  const context = annotationContextText(item)
-  const at = context ? uniqueOffset(context, item.text) : undefined
   const label = t('components.native-chat.annotation.reference', 'Quote {{number}}', {
     number: index
   })
@@ -80,15 +77,7 @@ function Reference({ reference }: { reference: AnnotationReference }) {
             {'label' in item.source ? ` · ${item.source.label}` : null}
           </div>
           <div className="scrollbar-sleek max-h-40 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-border pl-2 text-sm">
-            {at !== undefined && context ? (
-              <>
-                {context.slice(0, at)}
-                <span className="font-semibold underline underline-offset-2">{item.text}</span>
-                {context.slice(at + item.text.length)}
-              </>
-            ) : (
-              item.text
-            )}
+            {item.text}
           </div>
           {item.annotation ? (
             <div className="whitespace-pre-wrap break-words text-sm font-medium">

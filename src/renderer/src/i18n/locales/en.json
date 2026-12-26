@@ -24402,7 +24402,6 @@
         "action": "Comment on selection",
         "reference": "Quote {{number}}",
         "placeholder": "Add an optional comment…",
-        "context": "Included context",
         "send": "Send only this",
         "add": "Add to reply",
         "jump": "Go to quoted message",

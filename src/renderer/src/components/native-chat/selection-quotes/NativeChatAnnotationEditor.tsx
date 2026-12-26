@@ -1,11 +1,36 @@
-import { useState } from 'react'
+import { useState, type RefObject } from 'react'
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
+import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
+import type { SelectionComment } from '../pane/actions/native-chat-context-menu-target'
+import { addDraftAnnotation, makeAnnotation } from './native-chat-annotation-draft'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 
-export function NativeChatAnnotationEditor({
+export function NativeChatAnnotationEditor(props: Parameters<typeof CommentInput>[0]) {
+  return (
+    <PopoverContent
+      tone="panel"
+      side="top"
+      align="start"
+      collisionPadding={8}
+      onCloseAutoFocus={props.editing ? undefined : (event) => event.preventDefault()}
+      onOpenAutoFocus={(event) => {
+        const input =
+          event.target instanceof HTMLElement ? event.target.querySelector('textarea') : null
+        if (input) {
+          event.preventDefault()
+          input.focus({ preventScroll: true })
+        }
+      }}
+    >
+      <CommentInput {...props} />
+    </PopoverContent>
+  )
+}
+
+function CommentInput({
   text,
-  context,
   comment = '',
   save,
   send,
@@ -13,7 +38,6 @@ export function NativeChatAnnotationEditor({
   editing = false
 }: {
   text: string
-  context?: string
   comment?: string
   save: (comment: string) => void
   send?: (comment: string) => Promise<boolean>
@@ -38,14 +62,6 @@ export function NativeChatAnnotationEditor({
       <div className="scrollbar-sleek mb-2 max-h-24 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-border pl-2 text-xs text-muted-foreground">
         {text}
       </div>
-      {context ? (
-        <details className="mb-2 text-xs text-muted-foreground">
-          <summary>{t('components.native-chat.annotation.context', 'Included context')}</summary>
-          <p className="scrollbar-sleek mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words">
-            {context}
-          </p>
-        </details>
-      ) : null}
       <Textarea
         rows={2}
         aria-label={placeholder}
@@ -95,5 +111,58 @@ export function NativeChatAnnotationEditor({
         </Button>
       </div>
     </div>
+  )
+}
+
+export function NativeChatSelectionComment({
+  composerRef,
+  point,
+  comment,
+  close
+}: {
+  composerRef: RefObject<NativeChatComposerHandle | null>
+  point: { x: number; y: number }
+  comment: SelectionComment
+  close: () => void
+}) {
+  const { scope, selection } = comment
+  const available = () =>
+    composerRef.current?.annotationScope === scope && composerRef.current.acceptsText()
+  return (
+    <Popover
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          close()
+        }
+      }}
+    >
+      <PopoverAnchor
+        virtualRef={{ current: { getBoundingClientRect: () => new DOMRect(point.x, point.y) } }}
+      />
+      <NativeChatAnnotationEditor
+        text={selection.text}
+        cancel={close}
+        save={(annotation) => {
+          if (!available()) {
+            return
+          }
+          addDraftAnnotation(scope, makeAnnotation(scope, { ...selection, annotation }))
+          close()
+        }}
+        send={async (annotation) => {
+          if (!available()) {
+            return false
+          }
+          const accepted = await composerRef.current?.sendAnnotation?.(
+            makeAnnotation(scope, { ...selection, annotation })
+          )
+          if (accepted) {
+            close()
+          }
+          return Boolean(accepted)
+        }}
+      />
+    </Popover>
   )
 }

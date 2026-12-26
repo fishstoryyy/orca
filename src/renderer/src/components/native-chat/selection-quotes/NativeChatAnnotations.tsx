@@ -1,9 +1,7 @@
-import { annotationContextText } from './native-chat-annotation-range'
-import { sliceTailAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
 import { useRef, useState } from 'react'
 import { ArrowUpRight, Quote, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Popover, PopoverTrigger } from '@/components/ui/popover'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import { requestNativeChatMessageReveal } from '../composer/reply/native-chat-reply-context'
@@ -12,23 +10,15 @@ import { NativeChatAnnotationEditor } from './NativeChatAnnotationEditor'
 import { useNativeChatAnnotationHighlights } from './use-native-chat-annotation-highlights'
 
 function QuoteLabel({ item }: { item: NativeChatAnnotation }) {
-  const context = annotationContextText(item)
-  const position = context?.indexOf(item.text) ?? -1
-  const before = position > 0 ? context?.slice(0, position) : undefined
-  const after = position === 0 ? context?.slice(item.text.length) : undefined
   return (
     <span className="block truncate text-xs text-muted-foreground">
       {'label' in item.source ? <>{item.source.label} · </> : null}
-      {before && before.length > 40 ? '…' : null}
-      {before ? sliceTailAtCodeUnitLimit(before, 40) : null}
       <span className="font-medium">“{item.text}”</span>
-      {after}
     </span>
   )
 }
 
 export function NativeChatSentAnnotations({ items }: { items?: readonly NativeChatAnnotation[] }) {
-  const t = useTranslate()
   if (!items?.length) {
     return null
   }
@@ -50,12 +40,6 @@ export function NativeChatSentAnnotations({ items }: { items?: readonly NativeCh
             </summary>
             <div className="scrollbar-sleek max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-xs text-muted-foreground">
               {item.text}
-              {item.context ? (
-                <p className="mt-1">
-                  {t('components.native-chat.annotation.context', 'Included context')} ·{' '}
-                  {item.context}
-                </p>
-              ) : null}
             </div>
           </details>
           {item.annotation ? (
@@ -142,34 +126,16 @@ export function NativeChatAnnotationList({
                   </span>
                 </Button>
               </PopoverTrigger>
-              <PopoverContent
-                tone="panel"
-                align="start"
-                side="top"
-                collisionPadding={8}
-                onOpenAutoFocus={(event) => {
-                  const input =
-                    event.target instanceof HTMLElement
-                      ? event.target.querySelector('textarea')
-                      : null
-                  if (input) {
-                    event.preventDefault()
-                    input.focus({ preventScroll: true })
-                  }
+              <NativeChatAnnotationEditor
+                editing
+                text={item.text}
+                comment={item.annotation}
+                cancel={() => setEditing(undefined)}
+                save={(comment) => {
+                  changeDraftAnnotation(scope, item, comment)
+                  setEditing(undefined)
                 }}
-              >
-                <NativeChatAnnotationEditor
-                  editing
-                  text={item.text}
-                  context={item.context}
-                  comment={item.annotation}
-                  cancel={() => setEditing(undefined)}
-                  save={(comment) => {
-                    changeDraftAnnotation(scope, item, comment)
-                    setEditing(undefined)
-                  }}
-                />
-              </PopoverContent>
+              />
             </Popover>
             <Button
               disabled={disabled}

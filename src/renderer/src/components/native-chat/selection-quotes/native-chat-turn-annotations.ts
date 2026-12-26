@@ -1,6 +1,9 @@
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { AnnotationBatch } from '../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
-import { splitNativeChatAnnotations } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import {
+  ANNOTATIONS_HEADING,
+  splitNativeChatAnnotations
+} from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import { deriveNativeChatRowContent } from '../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
 
 export type Batches = readonly AnnotationBatch[]
@@ -15,7 +18,7 @@ function messageBatch(message: NativeChatMessage) {
   }
   if (
     !message.blocks.some(
-      (block) => block.type === 'text' && block.text.startsWith('# Orca annotations (')
+      (block) => block.type === 'text' && block.text.startsWith(ANNOTATIONS_HEADING)
     )
   ) {
     return undefined

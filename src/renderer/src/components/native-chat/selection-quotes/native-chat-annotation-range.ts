@@ -1,62 +1,109 @@
 import { serializeVisibleRangeText } from '../../../../../shared/markdown/markdown-math-selection'
 import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { selectedTextEdges } from '../../../../../shared/native-chat/input/quotes/selection-edge-walker'
 
 const controls =
   'button, input, textarea, [data-native-chat-find-skip], [data-native-chat-secret], [hidden], [aria-hidden="true"], .sr-only'
 type Offsets = { startOffset: number; endOffset: number }
+type Position = 'raw' | 'content' | 'body'
 
+// Controls can change with the theme or language. Markdown reflow can insert blank separators.
 function* runs(root: Element) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   let raw = 0
   let content = 0
+  let body = 0
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!(node instanceof Text)) {
       continue
     }
-    const skip = !!node.parentElement?.closest(controls)
-    yield { node, raw, content, skip }
+    const skip = node.parentElement?.closest(controls)
+    const blank = skip || !node.data.trim()
+    yield { node, raw, content: skip ? null : content, body: blank ? null : body }
     raw += node.length
     if (!skip) {
       content += node.length
     }
+    if (!blank) {
+      body += node.length
+    }
   }
 }
 
-export function annotationContentOffsets(
-  root: Element,
-  start: number,
-  end: number
-): Offsets | undefined {
-  if (!root.querySelector(controls)) {
-    return undefined
-  }
-  let startOffset: number | undefined
-  for (const { node, raw, content, skip } of runs(root)) {
-    if (skip) {
-      continue
-    }
+function relativeOffsets(root: Element, start: number, end: number) {
+  let contentStart: number | undefined
+  let bodyStart: number | undefined
+  for (const { node, raw, content, body } of runs(root)) {
     if (raw <= start && start < raw + node.length) {
-      startOffset = content + start - raw
+      if (content !== null) {
+        contentStart = content + start - raw
+      }
+      if (body !== null) {
+        bodyStart = body + start - raw
+      }
     }
-    if (raw < end && end <= raw + node.length && startOffset !== undefined) {
-      const endOffset = content + end - raw
-      return endOffset !== end ? { startOffset, endOffset } : undefined
+    if (raw < end && end <= raw + node.length) {
+      const contentOffsets =
+        contentStart !== undefined && content !== null && content !== raw
+          ? { startOffset: contentStart, endOffset: content + end - raw }
+          : undefined
+      const bodyOffsets =
+        bodyStart !== undefined && body !== null && body !== content
+          ? { startOffset: bodyStart, endOffset: body + end - raw }
+          : undefined
+      return { contentOffsets, bodyOffsets }
     }
   }
-  return undefined
+  return {}
 }
 
-function matchAt(root: Element, offsets: Offsets, quote: string, filtered: boolean) {
-  const { startOffset: start, endOffset: end } = offsets
-  if (start < 0 || start >= end) {
+export function chatAnnotationSource(
+  range: Range,
+  text: string
+): Omit<NativeChatAnnotation, 'id'> | null {
+  const edges = selectedTextEdges(range)
+  const root = edges?.first.parentElement?.closest<HTMLElement>('[data-native-chat-quote-source]')
+  const messageId = root?.dataset.nativeChatFindEntry
+  if (
+    !root ||
+    !messageId ||
+    !edges ||
+    !root.contains(edges.last) ||
+    !root.contains(range.startContainer)
+  ) {
     return null
   }
+  const before = range.cloneRange()
+  before.selectNodeContents(root)
+  before.setEnd(range.startContainer, range.startOffset)
+  const raw = range.toString()
+  const start = before.toString().length + raw.length - raw.trimStart().length
+  const end = start + raw.trim().length
+  if (end <= start) {
+    return null
+  }
+  return {
+    text,
+    source: {
+      kind: root.closest('[data-native-chat-message-author="user"]') ? 'user' : 'assistant',
+      messageId,
+      turnId: root.closest<HTMLElement>('[data-quote-turn]')?.dataset.quoteTurn,
+      startOffset: start,
+      endOffset: end,
+      ...relativeOffsets(root, start, end)
+    }
+  }
+}
+
+function matchAt(root: Element, offsets: Offsets, quote: string, position: Position) {
+  const { startOffset: start, endOffset: end } = offsets
   const range = root.ownerDocument.createRange()
-  for (const { node, raw, content, skip } of runs(root)) {
-    if (filtered && skip) {
+  for (const run of runs(root)) {
+    const at = run[position]
+    if (at === null) {
       continue
     }
-    const at = filtered ? content : raw
+    const { node } = run
     if (at <= start && start < at + node.length) {
       range.setStart(node, start - at)
     }
@@ -66,71 +113,38 @@ function matchAt(root: Element, offsets: Offsets, quote: string, filtered: boole
       if (visible === quote || visible.replace(/\s+/gu, ' ') === quote.replace(/\s+/gu, ' ')) {
         return range
       }
-      if (serializeVisibleRangeText(range, root, { listMarkers: true }).trim() === quote) {
-        return range
-      }
-      return null
+      return serializeVisibleRangeText(range, root, { listMarkers: true }).trim() === quote
+        ? range
+        : null
     }
   }
   return null
 }
 
-export function annotationRange(root: Element, item: NativeChatAnnotation): Range | null {
-  const { source, text } = item
+export function annotationRange(
+  root: Element,
+  { source, text }: NativeChatAnnotation
+): Range | null {
   if (!('messageId' in source) || !text) {
     return null
   }
-  const adjusted = source.contentOffsets && matchAt(root, source.contentOffsets, text, true)
-  if (adjusted) {
-    return adjusted
-  }
-  const exact = matchAt(root, source, text, false)
+  const content = source.contentOffsets ?? source
+  const exact =
+    matchAt(root, source.bodyOffsets ?? content, text, 'body') ??
+    matchAt(root, content, text, 'content') ??
+    matchAt(root, source, text, 'raw')
   if (exact) {
     return exact
   }
-  // A re-render may move the text. Only recover when the passage identifies a single location.
   let visible = ''
-  for (const { node, skip } of runs(root)) {
-    if (!skip) {
+  for (const { node, content } of runs(root)) {
+    if (content !== null) {
       visible += node.data
     }
   }
-  const start = uniqueOffset(visible, text)
-  if (start !== undefined) {
-    return matchAt(root, { startOffset: start, endOffset: start + text.length }, text, true)
-  }
-  const context = annotationContextText(item)
-  if (!context) {
+  const start = visible.indexOf(text)
+  if (start === -1 || visible.includes(text, start + 1)) {
     return null
   }
-  const block = uniqueOffset(visible, context)
-  const local = uniqueOffset(context, text)
-  if (block === undefined || local === undefined) {
-    return null
-  }
-  return matchAt(
-    root,
-    { startOffset: block + local, endOffset: block + local + text.length },
-    text,
-    true
-  )
-}
-
-export function uniqueOffset(body: string, excerpt: string) {
-  const start = body.indexOf(excerpt)
-  return start === -1 || body.includes(excerpt, start + 1) ? undefined : start
-}
-
-export function annotationContextText(item: NativeChatAnnotation) {
-  const context = item.context
-  if (!context) {
-    return undefined
-  }
-  if (context.startsWith('```')) {
-    return context.slice(context.indexOf('\n') + 1, context.lastIndexOf('\n'))
-  }
-  const plain = context
-    .replace(/^(?:[-+*]|\d+[.)]|#{1,6})\s+/gmu, '')
-    .replace(/(\*\*|__|`|~~|\*)(.+?)\1/gu, '$2')
-  return plain.includes(item.text) ? plain : context
+  return matchAt(root, { startOffset: start, endOffset: start + text.length }, text, 'content')
 }

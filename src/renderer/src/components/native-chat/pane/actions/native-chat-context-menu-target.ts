@@ -1,4 +1,4 @@
-import { chatAnnotationSource } from '../../selection-quotes/native-chat-annotation-source'
+import { chatAnnotationSource } from '../../selection-quotes/native-chat-annotation-range'
 import type { FileLinkActions } from '@/components/terminal-pane/links/files/terminal-file-link-actions'
 import type { NativeChatComposerHandle } from '../../composer/native-chat-composer-types'
 import type { NativeChatFileLinkContext } from '../../links/actions/native-chat-file-link-context'
@@ -74,8 +74,7 @@ export function readNativeChatContextMenuTarget(
   const messageText = (messageId && messageList?.messageCopyText?.(messageId)) || null
   // The menu takes focus and may collapse the selection before its action runs.
   const scope = composer?.annotationScope
-  const selection =
-    quotable && scope ? chatAnnotationSource(quotable.range, quotable.text, messageText) : null
+  const selection = quotable && scope ? chatAnnotationSource(quotable.range, quotable.text) : null
   return {
     ...(selection && scope ? { comment: { scope, selection } } : {}),
     quoteText: quotable?.text ?? null,

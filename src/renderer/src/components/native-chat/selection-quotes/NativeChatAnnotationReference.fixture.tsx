@@ -23,12 +23,11 @@ const context: NativeChatTranscriptRowContext = {
 const lines = ['If a status check times out, retry twice.', 'If a payment times out, retry twice.']
 const texts = ['Keep this, with a short delay.', 'Check the payment status first.']
 const items = lines.map((line, i) => {
-  // Simulate an old selection captured before a paragraph separator was inserted.
+  // The renderer adds a paragraph separator between these identical selections.
   const startOffset = lines.slice(0, i).join('').length + line.indexOf('retry twice')
   return {
     id: `quote-${i + 1}`,
     text: 'retry twice',
-    context: line,
     annotation: texts[i],
     source: {
       kind: 'assistant' as const,
@@ -60,10 +59,10 @@ function transcript(answer: string) {
   })
 }
 const slots = transcript(
-  ':orca-annotation{index="1" id="quote-1"} Status checks will wait a second before retrying.\n\n:orca-annotation{index="2" id="quote-2"} Payments will be reconciled before any retry.'
+  ':orca-annotation{index="1"} Status checks will wait a second before retrying.\n\n:orca-annotation{index="1" id="quote-2"} Payments will be reconciled before any retry.'
 )
 const unmatched = transcript(
-  ':orca-annotation{index="1" id="quote-2"} Unknown pairing.\n\nThis is an ordinary response.\n\n~~~text\n:orca-annotation{index="2" id="quote-2"}\n~~~'
+  ':orca-annotation{index="1" id="missing"} Unknown pairing.\n\nThis is an ordinary response.\n\n~~~text\n:orca-annotation{index="2" id="quote-2"}\n~~~'
 )
 function Review({ slots: rows = slots }: { slots?: typeof slots }) {
   const scrollRef = useRef<HTMLDivElement>(null)

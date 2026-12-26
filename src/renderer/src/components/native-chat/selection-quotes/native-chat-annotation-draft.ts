@@ -28,7 +28,6 @@ export function makeAnnotation(
         ? { ...selection.source, label: clean(selection.source.label) }
         : selection.source,
     text: clean(selection.text),
-    ...(selection.context && { context: clean(selection.context) }),
     ...(selection.annotation && { annotation: clean(selection.annotation) })
   }
 }

@@ -15,18 +15,25 @@ export function resolveAnnotationReference(
   attributes: string,
   batches: readonly AnnotationBatch[]
 ): AnnotationReference | null {
-  const match = /^\s*index="([1-9]\d{0,5})"\s+id="([\w-]{1,128})"\s*$/u.exec(attributes)
+  const match = /^\s*index="([1-9]\d{0,5})"(?:\s+id="([\w-]{1,128})")?\s*$/u.exec(attributes)
   if (!match) {
     return null
   }
-  const index = Number(match[1])
-  for (const batch of batches) {
-    const item = batch.items[index - 1]
-    if (item && item.id === match[2]) {
-      return { item, messageId: batch.messageId, index }
+  const [, position, id] = match
+  let result: AnnotationReference | null = null
+  for (const { items, messageId } of batches) {
+    const at = id ? items.findIndex((item) => item.id === id) : Number(position) - 1
+    const item = items[at]
+    if (!item) {
+      continue
     }
+    // An index is local to one submission. A turn may include several steers.
+    if (result) {
+      return null
+    }
+    result = { item, messageId, index: at + 1 }
   }
-  return null
+  return result
 }
 
 export function plainReferenceLabel(attributes: string) {
