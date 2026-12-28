@@ -1,6 +1,10 @@
 import { serializeVisibleRangeText } from '#shared/markdown/markdown-math-selection'
 import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
-import { selectedTextEdges } from '#shared/native-chat/input/quotes/selection-edge-walker'
+import { CODE_BLOCK_SELECTOR } from '#shared/markdown/selection-list-markers'
+import {
+  nativeChatQuoteOptions,
+  selectedTextEdges
+} from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 
 const controls =
   'button, input, textarea, [data-native-chat-find-skip], [data-native-chat-secret], [hidden], [aria-hidden="true"], .sr-only'
@@ -77,8 +81,10 @@ export function chatAnnotationSource(
   before.selectNodeContents(root)
   before.setEnd(range.startContainer, range.startOffset)
   const raw = range.toString()
-  const start = before.toString().length + raw.length - raw.trimStart().length
-  const end = start + raw.trim().length
+  const base = before.toString().length
+  const startsInCode = edges.first.parentElement?.closest(CODE_BLOCK_SELECTOR)
+  const start = base + (startsInCode ? 0 : raw.length - raw.trimStart().length)
+  const end = base + raw.trimEnd().length
   if (end <= start) {
     return null
   }
@@ -109,11 +115,12 @@ function matchAt(root: Element, offsets: Offsets, quote: string, position: Posit
     }
     if (at < end && end <= at + node.length) {
       range.setEnd(node, end - at)
-      const visible = serializeVisibleRangeText(range, root).trim()
-      if (visible === quote || visible.replace(/\s+/gu, ' ') === quote.replace(/\s+/gu, ' ')) {
+      const options = nativeChatQuoteOptions(selectedTextEdges(range))
+      const visible = serializeVisibleRangeText(range, root, options).trim()
+      if (visible === quote) {
         return range
       }
-      return serializeVisibleRangeText(range, root, { listMarkers: true }).trim() === quote
+      return !options.codeFences && visible.replace(/\s+/gu, ' ') === quote.replace(/\s+/gu, ' ')
         ? range
         : null
     }
@@ -142,9 +149,11 @@ export function annotationRange(
       visible += node.data
     }
   }
-  const start = visible.indexOf(text)
-  if (start === -1 || visible.includes(text, start + 1)) {
+  // Generated fences aren't in the DOM. Recheck the candidate against the full quote.
+  const needle = /^(`{3,})\n([\s\S]+)\n\1$/u.exec(text)?.[2] ?? text
+  const start = visible.indexOf(needle)
+  if (start === -1 || visible.includes(needle, start + 1)) {
     return null
   }
-  return matchAt(root, { startOffset: start, endOffset: start + text.length }, text, 'content')
+  return matchAt(root, { startOffset: start, endOffset: start + needle.length }, text, 'content')
 }
