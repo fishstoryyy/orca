@@ -1,3 +1,4 @@
+import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 // The words of something the person said in the chat: their prompts, and their comments on items.
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
@@ -42,6 +43,7 @@ export function NativeChatUserMessageBody({
         renderText={(text) => (
           <NativeChatMarkdown
             rowKey={messageId}
+            {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
             data-native-chat-find-entry={messageId}
             content={text}
             variant="document"

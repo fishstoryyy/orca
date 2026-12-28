@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
-import { nativeChatMessageCopyText } from '../../../../../../src/shared/native-chat/transcript/messages/native-chat-message-copy-text'
+import { mobileNativeChatDisplayCopyText } from './mobile-native-chat-display-copy'
 import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
 import { MobileNativeChatResponseActions } from '../message-actions/MobileNativeChatResponseActions'
 import { MobileNativeChatRowOverlaysContext } from '../message-actions/mobile-native-chat-row-overlays'
@@ -56,7 +56,7 @@ export function MobileNativeChatMessageMeta({
     <View style={styles.metaActions}>
       <MobileNativeChatResponseActions
         message={message}
-        copyText={nativeChatMessageCopyText(message)}
+        copyText={mobileNativeChatDisplayCopyText(message)}
       />
       {effects ? <MobileNativeChatTurnEffects effects={effects} fontScale={fontScale} /> : null}
     </View>

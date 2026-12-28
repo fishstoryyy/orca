@@ -1,7 +1,9 @@
+import { useDraftAnnotations } from '../selection-quotes/native-chat-annotation-draft'
+import { sendNativeChatAnnotation } from './submit/send-native-chat-annotation'
 import { useNativeChatComposerEditSession } from '../queue/editing/use-native-chat-composer-edit-session'
-import { useNativeChatComposerNotice } from './controls/use-native-chat-composer-notice'
+import * as Notices from './controls/use-native-chat-composer-notice'
 import { useNativeChatMobileHoldNotice } from '../host-access/use-native-chat-mobile-hold-notice'
-import { forwardRef, useCallback, useContext, useLayoutEffect, useRef } from 'react'
+import { forwardRef, useCallback, useContext, useRef } from 'react'
 import { NativeChatMarkdownImageOwnerContext } from '../media/images/native-chat-markdown-image-owner'
 import { useNativeChatComposerCaret } from './editor/use-native-chat-composer-caret'
 import { useNativeChatComposerInterrupt } from './submit/use-native-chat-composer-interrupt'
@@ -71,10 +73,9 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
   ): React.JSX.Element {
     // Own drafts and attachments by pane/conversation so reconnect PTY replacement and UI mode changes cannot discard unsent input.
     const imeEnterGesture = useImeEnterGestureOwnership()
-    const { draft, setDraft, flushDraftAppends } = useNativeChatDraft(
-      draftScopeKey,
-      imeEnterGesture.isComposing
-    )
+    const { isComposing } = imeEnterGesture
+    const { draft, setDraft, flushDraftAppends } = useNativeChatDraft(draftScopeKey, isComposing)
+    const hasAnnotations = Boolean(useDraftAnnotations(draftScopeKey)?.length)
     const caretState = useNativeChatComposerCaret(draftScopeKey, draft.length)
     const { caret, setCaret, activeSuggestion, setActiveSuggestion } = caretState
     useNativeChatLaunchDraftAdoption({
@@ -85,7 +86,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setDraft,
       setCaret
     })
-    const { notices, setNotice } = useNativeChatComposerNotice(
+    const { notices, setNotice } = Notices.useNativeChatComposerNotice(
       chatNotices,
       useNativeChatMobileHoldNotice(structuredTransport ? null : targetPtyId, canSend),
       draftScopeKey,
@@ -113,6 +114,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       disabled ||
       (structuredTransport?.runtime === 'remote' && structuredTransport.sessionPending === true)
 
+    const editor = { textareaRef, setDraft, setCaret, setActiveSuggestion }
     const { picker, orcaCommands, sideChat, sideChatOpening, sideChatSent } =
       useNativeChatComposerCommandPicker({
         mode: editSession ? 'edit' : launchPrompt || pending ? 'launch' : undefined,
@@ -123,10 +125,10 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
         caret,
         recalledFromHistory: recall.active,
         disabled,
-        isComposing: imeEnterGesture.isComposing,
+        isComposing,
         room,
         structuredTransport,
-        editor: { textareaRef, setDraft, setCaret, setActiveSuggestion },
+        editor,
         setNotice
       })
     const { completeItem } = picker
@@ -149,11 +151,9 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       imageReferences: Boolean(structuredTransport),
       caret,
       disabled,
-      isComposing: imeEnterGesture.isComposing,
+      isComposing,
       resolveTarget,
-      textareaRef,
-      setCaret,
-      setDraft,
+      ...editor,
       setNotice
     })
     const { imageAttachments, attachResolvedPaths, clearImageAttachments } = attachments
@@ -177,15 +177,17 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const localHandle = useRef<ComposerHandle>(null)
     const root = useRef<HTMLDivElement>(null)
     const handlePasteEvent = useNativeChatComposerHandle(localHandle, {
+      sendAnnotation:
+        editSession || launchPrompt || pending || room
+          ? undefined
+          : async (item) =>
+              !disabled && sendNativeChatAnnotation(item, agent, structuredTransport, sendPty),
       resend: (text, imagePaths) => !structuredTransport && sendPty({ text, imagePaths }),
       attachmentScopeKey: draftScopeKey,
       acceptsImages: structuredTransport?.acceptsImages !== false,
-      textareaRef,
-      isComposing: imeEnterGesture.isComposing,
+      ...editor,
+      isComposing,
       caret,
-      setDraft,
-      setCaret,
-      setActiveSuggestion,
       targetKey: JSON.stringify([
         paneKey,
         targetPtyId,
@@ -233,7 +235,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       draftScopeKey,
       imageAttachments,
       structuredTransport,
-      isComposing: imeEnterGesture.isComposing,
+      isComposing,
       classifySend: picker.classifySend,
       ...draftEdits
     })
@@ -280,6 +282,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const { sendHeld, ...sendButton } = nativeChatComposerSendState({
       agent,
       draft,
+      hasAnnotations,
       messageDelivery: submission.messageDelivery,
       imageAttachments,
       pastedTextSaving: attachments.pastedTextSaving,
@@ -333,8 +336,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       mentionKey: mentions.handleKey,
       activeSuggestion,
       draft,
-      recall: editSession ? undefined : recall.recall,
-      isComposing: imeEnterGesture.isComposing,
+      recall: editSession || imageAttachments.length ? undefined : recall.recall,
+      isComposing,
       completePickerItem: editSession ? chooseEditItem : goalMode.interceptPick(completeItem),
       dispatchPickerCommand: editSession
         ? chooseEditItem
@@ -342,7 +345,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       dismissPicker: picker.dismiss,
       interrupt: editSession?.cancel ?? (escapeStops ? interrupt : undefined),
       send: sendDraft,
-      hasAttachments: imageAttachments.length > 0,
+      hasAttachments: hasAnnotations || imageAttachments.length > 0,
       ...(!editSession && steerHead ? { steerHead } : {}),
       chordSteersHead: sendButton.chordSteersHead,
       alternateSend: sendButton.alternateSend,
@@ -354,9 +357,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
 
     const draftEvents = useNativeChatDraftEvents({
       draft,
-      setDraft,
-      setCaret,
-      setActiveSuggestion,
+      ...editor,
       handleDraftOrCaretChange: picker.handleDraftOrCaretChange,
       flushDraftAppends,
       flushPendingAttachments: attachments.flushPendingAttachments
@@ -368,12 +369,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const dict = Dictation.useNativeChatDictation(textareaRef, disabled)
     const contextUsage = useNativeChatContextUsageSummary(structuredTransport)
     const hasNotices = up.notices.length > 0
-    useLayoutEffect(() => {
-      const sibling = root.current?.parentElement
-      if (sibling?.hasAttribute('data-native-chat-composer-dock-sibling')) {
-        sibling.toggleAttribute('data-composer-has-notices', hasNotices)
-      }
-    }, [hasNotices])
+    Notices.useComposerNoticeLayout(root, hasNotices)
     return (
       <div
         ref={root}

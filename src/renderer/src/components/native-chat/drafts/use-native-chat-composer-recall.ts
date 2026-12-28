@@ -1,3 +1,7 @@
+import {
+  readNativeChatComposerDraft,
+  updateNativeChatComposerDraft
+} from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { useEffect, useState, type RefObject } from 'react'
 import { useNativeChatViewMemory } from '../pane/ownership/native-chat-view-memory'
 import type { NativeChatComposerInput } from '../composer/editor/native-chat-composer-input'
@@ -62,12 +66,28 @@ export function useNativeChatComposerRecall(args: {
 }): { recall: NativeChatComposerRecall | undefined; active: boolean } {
   const { draft, source, inputRef, scopeKey } = args
   const [position, setPosition] = useNativeChatRecallPosition(draft, scopeKey)
+  const ownsAnnotations = Boolean(
+    scopeKey &&
+    position?.annotations &&
+    position.recalled === draft &&
+    readNativeChatComposerDraft(scopeKey).annotations === position.annotations
+  )
   return {
     active: isNativeChatRecallActive(position, draft),
     recall: source && {
       source,
       position,
-      setPosition,
+      ownsAnnotations,
+      setPosition: (next) => {
+        if (scopeKey && (ownsAnnotations || next?.annotations)) {
+          updateNativeChatComposerDraft(
+            scopeKey,
+            { annotations: next?.annotations ?? [] },
+            'immediate'
+          )
+        }
+        setPosition(next)
+      },
       isCaretOnVisualEdge: (edge) => inputRef.current?.isCaretOnVisualEdge?.(edge) ?? true,
       show: (prompt) => {
         const input = inputRef.current

@@ -1,3 +1,5 @@
+import { annotationLanding } from '../../selection-quotes/native-chat-annotation-landing'
+import type { NativeChatAnnotation } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 // Pin before layout; scrollMessageToTop releases the bottom pin so streaming cannot undo the jump; release once to avoid repeated scrolling or blocking diff reveals.
 
 import { useEffectEvent, useLayoutEffect, useMemo, useRef } from 'react'
@@ -6,6 +8,7 @@ import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-c
 import { botUpdateMemberIds } from '../../conversation/slots/native-chat-bot-chat-folds'
 
 export type NativeChatRailJump = {
+  annotation?: NativeChatAnnotation
   messageId: string
   requestId: number
   offset?: number
@@ -178,8 +181,16 @@ export function useNativeChatRailJumpLanding({
       complete(railJump, target !== null)
     }
     let cancelFoldLanding: (() => void) | undefined
-    const align = (target: HTMLElement): void =>
+    const align = (target: HTMLElement): void => {
+      if (railJump.annotation) {
+        cancelHighlight.current?.()
+        const landing = annotationLanding(root, target, railJump.messageId, railJump.annotation)
+        cancelHighlight.current = landing?.cancel
+        alignRow(target, landing?.offset)
+        return
+      }
       alignRow(target, memberId ? -FOLDED_RAIL_TOP_CLEARANCE_PX : railJump.offset)
+    }
     const land = (): boolean => {
       const target = targetOf()
       if (!target) {

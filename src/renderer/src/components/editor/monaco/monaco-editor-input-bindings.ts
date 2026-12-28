@@ -5,7 +5,10 @@ import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { getModelText } from '../model-lifetime/buffer-text/monaco-model-file-text'
 import { getMonacoCodebaseSearchQuery } from './monaco-codebase-search'
-import { formatSelectionReference } from '../contextual-copy/selection-copy'
+import {
+  formatSelectionReference,
+  getContextualCopyLineRange
+} from '../contextual-copy/selection-copy'
 import { openAddToChatMenuAt } from '../../native-chat/selection-quotes/add-to-chat-point-menu'
 import { formatNativeChatQuote } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { getDiffCommentPopoverLeft } from '../../diff-comments/diff-comment-popover-position'
@@ -145,6 +148,15 @@ export function installMonacoEditorInputBindings(params: MonacoEditorInputBindin
       openAddToChatMenuAt({
         worktreeId,
         quote: formatNativeChatQuote(reference),
+        selections: selections.map((selection) => {
+          const { startLine, endLine } = getContextualCopyLineRange(selection)
+          const lines = startLine === endLine ? String(startLine) : `${startLine}-${endLine}`
+          return {
+            kind: 'file',
+            label: `${propsRef.current.relativePath}:${lines}`,
+            text: model.getValueInRange(selection)
+          }
+        }),
         launchSource: 'native_chat',
         x: box.left + (visible?.left ?? 0),
         y: box.top + (visible ? visible.top + visible.height : 0)

@@ -1,3 +1,8 @@
+import { splitNativeChatAnnotations } from '../../../../../../src/shared/native-chat/input/quotes/native-chat-annotations'
+import {
+  readableAnnotationReferences,
+  withoutPendingAnnotation
+} from '../../../../../../src/shared/native-chat/input/quotes/native-chat-annotation-references'
 import { useNativeChatProseText } from '../../preferences/native-chat-text-settings'
 import { mobileNativeChatMarkdownImageBlock } from './mobile-native-chat-markdown-image-block'
 import { useCallback } from 'react'
@@ -120,20 +125,40 @@ export function Prose({
       )
     }
     if (userMessage) {
+      const parts = splitNativeChatAnnotations(text)
       return text ? (
-        <MobileNativeChatMarkdown
-          content={text}
-          tone="userMessage"
-          slackMentions={slackMentions}
-          // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
-          rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
-          {...prose}
-          onLongPress={onLongPress}
-          renderImage={renderImage}
-        />
+        <>
+          {parts.annotations?.map((item, i) => (
+            <Text
+              key={item.id}
+              selectable={INLINE_TEXT_SELECTION}
+              onLongPress={onLongPress}
+              style={[styles.imageRef, scaledType(chatReadingSize().body, fontScale)]}
+            >
+              {`[${i + 1}] ${'label' in item.source ? `${item.source.label} · ` : ''}“${item.text}”`}
+              {item.annotation ? `\n${item.annotation}` : null}
+            </Text>
+          ))}
+          {parts.text ? (
+            <MobileNativeChatMarkdown
+              content={parts.text}
+              tone="userMessage"
+              slackMentions={slackMentions}
+              // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
+              rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
+              {...prose}
+              onLongPress={onLongPress}
+              renderImage={renderImage}
+            />
+          ) : null}
+        </>
       ) : null
     }
-    const shownText = growing || revealing ? withoutPendingCodexAutomationCard(text) : text
+    const shownText = readableAnnotationReferences(
+      growing || revealing
+        ? withoutPendingAnnotation(withoutPendingCodexAutomationCard(text))
+        : text
+    )
     return (
       <MobileNativeChatMarkdownRowKeyContext.Provider value={rowKey}>
         <MobileNativeChatMarkdown

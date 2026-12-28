@@ -1,3 +1,4 @@
+import { readableAnnotationReferences } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
@@ -92,6 +93,7 @@ export function NativeChatAssistantMessageRow({
       ref={rowRef}
       // The context menu offers Copy message only where the row's controls offer Copy.
       data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
+      data-quote-turn={message.turnId}
       data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
       data-native-chat-message-tone={isSystem ? 'faint' : undefined}
       className={cn(
@@ -134,7 +136,7 @@ export function NativeChatAssistantMessageRow({
       ) : null}
       {showControls ? (
         <NativeChatAgentControls
-          markdown={words}
+          markdown={readableAnnotationReferences(words)}
           messageId={message.role === 'assistant' ? message.id : undefined}
           timestamp={message.timestamp}
           onScrollToTop={scrollToTop}

@@ -50,6 +50,7 @@ import { chargeNativeChatResponseControls } from './native-chat-response-control
 import { markNativeChatTurnBarJoins } from './native-chat-turn-bar-joins'
 import { nativeChatBotIntroTurn, nativeChatShownRows } from './native-chat-quiet-turn-rows'
 import { nativeChatUndrawnAnswerSlots } from './native-chat-undrawn-quiet-answers'
+import * as annotations from '../../selection-quotes/native-chat-turn-annotations'
 import type { Translate } from '../../../../i18n/use-translate'
 
 export type NativeChatTranscriptSlot = NativeChatMessageSlot | NativeChatSubagentHeadSlot
@@ -66,6 +67,7 @@ export type NativeChatSubagentHeadSlot = {
 }
 
 export type NativeChatMessageSlot = {
+  annotationBatches?: annotations.Batches
   kind: 'message'
   message: NativeChatMessage
   turnKey: string | undefined
@@ -201,6 +203,7 @@ export function buildNativeChatTranscript(
     }
   })
   const slots: NativeChatTranscriptSlot[] = []
+  const annotationsFor = annotations.collectTurnAnnotations()
   let nextHead = 0
   /** Heads whose first row comes before `message`; undefined flushes the rest. */
   const pushHeadsBefore = (message: NativeChatMessage | undefined): void => {
@@ -219,6 +222,7 @@ export function buildNativeChatTranscript(
     }
   }
   for (const [index, message] of messages.entries()) {
+    const batches = annotationsFor(message, turnKeys[index])
     if (!input.unfoldBotUpdates && quiet.rows.has(index)) {
       continue
     }
@@ -249,6 +253,7 @@ export function buildNativeChatTranscript(
     if (drawsRow || status || turnDiff || openedPullRequests) {
       slots.push({
         kind: 'message',
+        ...(batches && { annotationBatches: batches }),
         message,
         turnKey,
         activeTurnIsWorking: workingRows[index]!,

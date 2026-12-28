@@ -4,6 +4,7 @@ import {
   FileText,
   Globe,
   History,
+  MessageSquarePlus,
   Quote,
   Reply,
   Search,
@@ -51,10 +52,12 @@ function copyText(text: string): void {
 /** The rows for what was right-clicked: each reuses the action its hover or click surface runs. */
 export function NativeChatContextMenuTargetItems({
   target,
+  onComment,
   onQuote,
   rewind
 }: {
   target: NativeChatContextMenuTarget
+  onComment: () => void
   onQuote: (text: string) => void
   rewind: NativeChatRewindSurface | undefined
 }): React.JSX.Element {
@@ -65,6 +68,12 @@ export function NativeChatContextMenuTargetItems({
   const linkRows = link ? [link.primary, link.alternate, ...(link.secondaryActions ?? [])] : []
   return (
     <>
+      {target.comment ? (
+        <DropdownMenuItem onSelect={onComment}>
+          <MessageSquarePlus />
+          {t('components.native-chat.annotation.action', 'Comment on selection')}
+        </DropdownMenuItem>
+      ) : null}
       {quoteText ? (
         <DropdownMenuItem onSelect={() => onQuote(quoteText)}>
           <Quote />

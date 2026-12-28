@@ -1,3 +1,4 @@
+import type { NativeChatAnnotation } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import { createContext, useLayoutEffect, useRef, type RefObject } from 'react'
 import {
   createNativeChatReplyTarget,
@@ -36,6 +37,7 @@ export function announceNativeChatMessagesChanged(from: Element | null): void {
 }
 /** The message a live reply answers. */
 export type NativeChatRevealMessage = {
+  annotation?: NativeChatAnnotation
   messageId: string
 }
 type RevealMessageDetail = {

@@ -1,3 +1,5 @@
+import { consumeDraftAnnotations } from '../../selection-quotes/native-chat-annotation-draft'
+import { withNativeChatAnnotations } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import { readNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
@@ -85,7 +87,13 @@ export function useNativeChatPtyComposerSend(args: {
       const imagePaths =
         retry?.imagePaths ??
         (retry ? [] : args.imageAttachments.map((attachment) => attachment.path))
-      if ((text.trim() === '' && imagePaths.length === 0) || args.disabled) {
+      const submitted = readNativeChatComposerDraft(args.draftScopeKey)
+      if (
+        (text.trim() === '' &&
+          imagePaths.length === 0 &&
+          (retry || !submitted.annotations?.length)) ||
+        args.disabled
+      ) {
         return false
       }
       // Why: keep option-command and prompt writes from interleaving on the PTY input line.
@@ -103,7 +111,6 @@ export function useNativeChatPtyComposerSend(args: {
       if (!admitNativeChatPastedText(args.draftScopeKey, text, args.setNotice)) {
         return false
       }
-      const submitted = readNativeChatComposerDraft(args.draftScopeKey)
       text = retry
         ? resolveNativeChatPastedText(args.draftScopeKey, text)
         : serializeNativeChatAgentReferences(text, submitted.document, submitted.pastedTextFiles)
@@ -117,6 +124,8 @@ export function useNativeChatPtyComposerSend(args: {
       if (reply) {
         text = withNativeChatReplyContext(text, reply, formatAgentTypeLabel(args.agent))
       }
+      const annotations = !retry && route === 'message' ? submitted.annotations : undefined
+      text = withNativeChatAnnotations(text, annotations)
       const { sendOptions: launchSendOptions } = resolveNativeChatLaunchDraftSend({
         launchDraft: args.launchDraft,
         launchDraftResolved: args.launchDraftResolved,
@@ -208,6 +217,7 @@ export function useNativeChatPtyComposerSend(args: {
             }
           })
         }
+        consumeDraftAnnotations(args.draftScopeKey, annotations)
         args.setDraft('')
         args.setCaret(0)
         args.clearSkillOrigin()

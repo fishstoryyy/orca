@@ -92,6 +92,7 @@ function parseEntry(entry: unknown, pane: boolean): JournalEntry[] {
             text: parsed.text,
             images: parsed.images,
             targetSelection: parsed.targetSelection,
+            annotations: parsed.annotations,
             document: parsed.document,
             ...(parsed.skillOrigin ? { skillOrigin: parsed.skillOrigin } : {}),
             pastedTextFiles: parsed.pastedTextFiles,

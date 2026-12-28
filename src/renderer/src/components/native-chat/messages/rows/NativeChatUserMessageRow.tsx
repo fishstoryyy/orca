@@ -1,3 +1,9 @@
+import { NativeChatSentAnnotations } from '../../selection-quotes/NativeChatAnnotations'
+import {
+  readableNativeChatAnnotations,
+  splitNativeChatAnnotations,
+  type NativeChatAnnotation
+} from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 import { useContext } from 'react'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
@@ -62,7 +68,7 @@ function UserMessageMeta({
       data-native-chat-find-skip
       className={cn('mt-0.5 flex h-6 select-none items-center gap-1', USER_META_REVEAL)}
     >
-      {markdown ? <NativeChatCopyButton text={markdown} /> : null}
+      {markdown ? <NativeChatCopyButton text={readableNativeChatAnnotations(markdown)} /> : null}
       {markdown && replyable ? (
         <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
       ) : null}
@@ -79,6 +85,7 @@ function PendingUserBubbleContent({
   shownMarkdown,
   drawn,
   replyQuote,
+  annotations,
   structuredAttachments,
   runtimeContext,
   onRefolded
@@ -88,6 +95,7 @@ function PendingUserBubbleContent({
   markdown: string
   shownMarkdown: string
   drawn?: string
+  annotations?: readonly NativeChatAnnotation[]
   replyQuote: ReturnType<typeof nativeChatReplyQuoteOf>
   structuredAttachments: boolean
   runtimeContext?: RuntimeFileOperationArgs | null
@@ -103,6 +111,7 @@ function PendingUserBubbleContent({
         stagedScope={stagedScope}
         enablePreview={runtimeContext !== undefined}
       />
+      <NativeChatSentAnnotations items={annotations} />
       {replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
       <NativeChatUserMessageBody
         messageId={messageId}
@@ -165,8 +174,12 @@ export function NativeChatUserMessageRow({
   }
   // The quote a reply carries is for the agent; the user sees it as one compact line. Orca never
   // writes one into a connector asker's words, so text shaped like it there shows as typed.
-  const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(markdown)
-  const shownMarkdown = replyQuote?.rest ?? markdown
+  const { text, annotations } =
+    from || message.asker
+      ? { text: markdown, annotations: undefined }
+      : splitNativeChatAnnotations(markdown)
+  const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(text)
+  const shownMarkdown = replyQuote?.rest ?? text
   const rewindAction = rewind && !sending ? { itemId: message.id, surface: rewind } : undefined
   const showsMeta =
     !from &&
@@ -177,6 +190,7 @@ export function NativeChatUserMessageRow({
       ref={rowRef}
       // Read by the context menu: only rows showing the hover copy or rewind offer them there.
       data-native-chat-message-id={markdown ? message.id : undefined}
+      data-quote-turn={message.turnId}
       data-native-chat-message-author={from ? undefined : 'user'}
       // Read by the context menu, so it offers Reply only where the row's own Reply shows.
       data-native-chat-reply-unavailable={from || replyable ? undefined : ''}
@@ -225,6 +239,7 @@ export function NativeChatUserMessageRow({
               markdown={markdown}
               shownMarkdown={shownMarkdown}
               drawn={drawn}
+              annotations={annotations}
               replyQuote={replyQuote}
               structuredAttachments={structuredAttachments}
               runtimeContext={runtimeContext}
@@ -237,6 +252,7 @@ export function NativeChatUserMessageRow({
                 runtimeContext={runtimeContext}
                 enablePreview={runtimeContext !== undefined}
               />
+              <NativeChatSentAnnotations items={annotations} />
               {replyQuote ? <NativeChatReplyQuoteChip quote={replyQuote} /> : null}
               <NativeChatUserMessageBody
                 messageId={message.id}

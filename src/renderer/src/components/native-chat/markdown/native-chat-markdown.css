@@ -157,3 +157,14 @@
   width: 0;
   min-width: 0;
 }
+
+[data-native-chat-quote-source] ::highlight(orca-quote) {
+  background-color: color-mix(in srgb, var(--chat-selection-surface) 55%, transparent);
+  text-decoration: underline;
+}
+
+[data-sent-annotation] ::highlight(orca-quote-active),
+[data-native-chat-quote-source] ::highlight(orca-quote-active) {
+  background-color: var(--chat-selection-surface);
+  text-decoration: underline;
+}

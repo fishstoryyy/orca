@@ -1,3 +1,4 @@
+import { NativeChatAnnotationList } from '../../selection-quotes/NativeChatAnnotations'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { notifyNativeChatComposerState } from '@/store/native-chat/mounted-composers/native-chat-composer-mount'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
@@ -282,6 +283,7 @@ export function NativeChatComposerField({
               <p className="px-1.5 pt-1 text-xs text-chat-foreground-faint">{placeholderHint}</p>
             ) : null}
             <NativeChatReplyStrip scopeKey={draftScopeKey} agent={agent} onDone={focusComposer} />
+            <NativeChatAnnotationList scope={draftScopeKey} disabled={disabled} />
             {imageAttachments.length > 0 ? (
               <div
                 data-native-chat-composer-attachments=""

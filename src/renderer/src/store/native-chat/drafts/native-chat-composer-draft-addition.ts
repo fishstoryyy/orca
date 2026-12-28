@@ -1,3 +1,4 @@
+import { mergeNativeChatAnnotations } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
 // Keep additions replayable so late hydration and crash recovery merge returned text/images without replacing the draft.
 
 import type { JSONContent } from '@tiptap/react'
@@ -34,6 +35,7 @@ export type NativeChatComposerDraftAddition = {
   readonly launchSource?: string
   readonly transferId?: string
   readonly targetSelection?: NativeChatComposerDraft['targetSelection']
+  readonly annotations?: NativeChatComposerDraft['annotations']
   readonly text?: string
   readonly document?: JSONContent
   readonly skillOrigin?: string
@@ -88,7 +90,7 @@ export function withNativeChatComposerDraftAddition(
   addition: NativeChatComposerDraftAddition
 ): Pick<
   NativeChatComposerDraft,
-  'text' | 'images' | 'document' | 'skillOrigin' | 'pastedTextFiles'
+  'text' | 'annotations' | 'images' | 'document' | 'skillOrigin' | 'pastedTextFiles'
 > {
   // Launch moves are deduplicated by their receipt, including when joinPaneDrafts passes the source.
   if (addition.transferId || addition.launchMoveTarget) {
@@ -102,6 +104,7 @@ export function withNativeChatComposerDraftAddition(
     return {
       text: draft.text,
       images: draft.images,
+      annotations: draft.annotations,
       document: draft.document,
       skillOrigin: draft.skillOrigin,
       pastedTextFiles: draft.pastedTextFiles
@@ -161,6 +164,7 @@ export function withNativeChatComposerDraftAddition(
   return {
     text,
     images,
+    annotations: mergeNativeChatAnnotations(draft.annotations, addition.annotations),
     document,
     skillOrigin: replaces ? addition.skillOrigin : draft.skillOrigin,
     pastedTextFiles: { ...draft.pastedTextFiles, ...addition.pastedTextFiles }
@@ -198,6 +202,7 @@ export function withIndependentNativeChatComposerDraft(
     text,
     document,
     skillOrigin: replaces ? contribution.skillOrigin : base.skillOrigin,
+    annotations: mergeNativeChatAnnotations(base.annotations, contribution.annotations),
     images: [...base.images, ...(contribution.images ?? []).filter((image) => !held.has(image.id))],
     pastedTextFiles: { ...base.pastedTextFiles, ...contribution.pastedTextFiles }
   }

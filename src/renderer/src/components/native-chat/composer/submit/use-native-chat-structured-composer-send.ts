@@ -1,3 +1,9 @@
+export type {
+  NativeChatStructuredComposerSend,
+  UseNativeChatStructuredComposerSendArgs
+} from './native-chat-structured-composer-transport'
+import { withNativeChatAnnotations } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { consumeDraftAnnotations } from '../../selection-quotes/native-chat-annotation-draft'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {
   readNativeChatReplyTarget,
@@ -6,7 +12,6 @@ import {
   settleNativeChatReplySend
 } from '@/store/native-chat/replies/native-chat-reply-target'
 import { addressNativeChatReply } from './native-chat-structured-composer-reply'
-import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import {
   hasNativeChatStagedFiles,
   hasRestoredNativeChatDraftPaths,
@@ -24,15 +29,15 @@ import {
   isStructuredAgentSessionGoalCommand,
   structuredAgentSessionCommandChangesConversation
 } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   classifyNativeChatStructuredSubmission,
   dispatchNativeChatStructuredComposerText,
   nativeChatStructuredSendFailureNotice
 } from './native-chat-structured-composer-dispatch'
-import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
-import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
-import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
+import type {
+  UseNativeChatStructuredComposerSendArgs,
+  NativeChatStructuredComposerSend
+} from './native-chat-structured-composer-transport'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
 import { translate } from '@/i18n/i18n'
 import {
@@ -49,25 +54,6 @@ import {
   admitNativeChatPastedText,
   projectNativeChatPastedText
 } from '../../paste/native-chat-composer-pasted-text-references'
-
-export type UseNativeChatStructuredComposerSendArgs = {
-  agent: AgentType
-  draftScopeKey: string
-  imageAttachments: readonly NativeChatComposerImageAttachment[]
-  structuredTransport?: NativeChatStructuredComposerTransport
-  isComposing: () => boolean
-  /** The picker's reading of the text: a command, the chat's or the agent's, never carries a reply. */
-  classifySend: NativeChatPickerState['classifySend']
-  clearSkillOrigin: () => void
-  setDraft: (value: string) => void
-  setCaret: (caret: number) => void
-}
-
-export type NativeChatStructuredComposerSend = (
-  text: string,
-  attachments?: readonly NativeChatComposerImageAttachment[],
-  intent?: NativeChatComposerSendIntent
-) => Promise<boolean>
 
 /** Clear submitted composer content only after structured transport acceptance. */
 export function useNativeChatStructuredComposerSend({
@@ -152,10 +138,12 @@ export function useNativeChatStructuredComposerSend({
       // A reply is part of the message, quoted once here. Only a listed command (the chat's own or
       // the agent's, such as /review) and a picked mode skill go without it, keeping it for the next
       // message: words that merely start like one, such as a path or $HOME, are a message.
+      const command = hostCommand || classifySend(text) === 'command'
+      const annotations = command || pickedModeSkill ? undefined : submitted.annotations
       const quoted = addressNativeChatReply(structuredTransport, {
         text,
         target: pickedModeSkill ? null : readNativeChatReplyTarget(draftScopeKey),
-        command: hostCommand || classifySend(text) === 'command',
+        command,
         hasAttachments: attachments.length > 0,
         agent
       })
@@ -164,7 +152,7 @@ export function useNativeChatStructuredComposerSend({
         return false
       }
       const { reply } = quoted
-      text = quoted.text
+      text = withNativeChatAnnotations(quoted.text, annotations)
       const submission = captureNativeChatComposerSubmission(draftScopeKey)
       let consumed = false
       let replyTakenAt: number | undefined
@@ -193,6 +181,7 @@ export function useNativeChatStructuredComposerSend({
           return
         }
         consumed = true
+        consumeDraftAnnotations(submission.scopeKey, annotations)
         // Only the reply this send captured; a newer Reply picked meanwhile stays.
         // Custody only if this send really took its reply; one picked meanwhile stays the user's.
         if (settleNativeChatReplySend(draftScopeKey, reply?.id) && reply) {
