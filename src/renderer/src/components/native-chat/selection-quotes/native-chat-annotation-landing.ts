@@ -1,4 +1,4 @@
-import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { annotationRange } from './native-chat-annotation-range'
 
 const layerName = 'orca-quote-active'

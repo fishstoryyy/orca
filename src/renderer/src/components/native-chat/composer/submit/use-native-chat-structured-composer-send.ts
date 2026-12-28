@@ -2,7 +2,7 @@ export type {
   NativeChatStructuredComposerSend,
   UseNativeChatStructuredComposerSendArgs
 } from './native-chat-structured-composer-transport'
-import { withNativeChatAnnotations } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { withNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { consumeDraftAnnotations } from '../../selection-quotes/native-chat-annotation-draft'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'
 import {

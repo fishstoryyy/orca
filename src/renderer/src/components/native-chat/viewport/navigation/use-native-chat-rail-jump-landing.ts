@@ -1,5 +1,5 @@
 import { annotationLanding } from '../../selection-quotes/native-chat-annotation-landing'
-import type { NativeChatAnnotation } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 // Pin before layout; scrollMessageToTop releases the bottom pin so streaming cannot undo the jump; release once to avoid repeated scrolling or blocking diff reveals.
 
 import { useEffectEvent, useLayoutEffect, useMemo, useRef } from 'react'

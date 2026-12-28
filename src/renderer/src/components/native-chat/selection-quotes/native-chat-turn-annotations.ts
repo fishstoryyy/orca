@@ -1,10 +1,10 @@
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import type { AnnotationBatch } from '../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { AnnotationBatch } from '#shared/native-chat/input/quotes/native-chat-annotation-references'
 import {
   ANNOTATIONS_HEADING,
   splitNativeChatAnnotations
-} from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
-import { deriveNativeChatRowContent } from '../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
+import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 
 export type Batches = readonly AnnotationBatch[]
 const parsed = new WeakMap<NativeChatMessage, Batches>()

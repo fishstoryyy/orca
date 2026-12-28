@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { stripNativeChatAddedText } from '../composer/controls/native-chat-hidden-characters'
 import {
   appendToNativeChatComposerDraft,

@@ -1,4 +1,4 @@
-import type { NativeChatAnnotation } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { createContext, useLayoutEffect, useRef, type RefObject } from 'react'
 import {
   createNativeChatReplyTarget,

@@ -1,6 +1,6 @@
-import { serializeVisibleRangeText } from '../../../../../shared/markdown/markdown-math-selection'
-import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
-import { selectedTextEdges } from '../../../../../shared/native-chat/input/quotes/selection-edge-walker'
+import { serializeVisibleRangeText } from '#shared/markdown/markdown-math-selection'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
+import { selectedTextEdges } from '#shared/native-chat/input/quotes/selection-edge-walker'
 
 const controls =
   'button, input, textarea, [data-native-chat-find-skip], [data-native-chat-secret], [hidden], [aria-hidden="true"], .sr-only'

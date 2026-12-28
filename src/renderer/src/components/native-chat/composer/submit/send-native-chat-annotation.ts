@@ -1,8 +1,8 @@
 import {
   withNativeChatAnnotations,
   type NativeChatAnnotation
-} from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
 import {
   dispatchNativeChatStructuredComposerText,

@@ -2,7 +2,7 @@ import { nativeChatReplyQuoteOf } from '#shared/native-chat/input/quotes/native-
 import {
   splitNativeChatAnnotations,
   type NativeChatAnnotation
-} from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { NativeChatSentAnnotations } from '../selection-quotes/NativeChatAnnotations'
 import {
   NATIVE_CHAT_UNKERNED_CSS,

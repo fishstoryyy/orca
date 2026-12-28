@@ -1,4 +1,4 @@
-import { withoutPendingAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
+import { withoutPendingAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotation-references'
 import { memo, useRef, type ComponentProps } from 'react'
 import { NativeChatMarkdown } from './NativeChatMarkdown'
 import { useNativeChatPacedText } from './use-native-chat-paced-text'

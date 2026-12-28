@@ -1,5 +1,5 @@
 import { consumeDraftAnnotations } from '../../selection-quotes/native-chat-annotation-draft'
-import { withNativeChatAnnotations } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { withNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { readNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { formatAgentTypeLabel } from '../../../../../../shared/agent-status/presentation/agent-type-label'
 import { serializeNativeChatAgentReferences } from '../pickers/native-chat-agent-reference-send'

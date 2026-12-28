@@ -1,5 +1,5 @@
-import { readableAnnotationReferences } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
-import { readableNativeChatAnnotations } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { readableAnnotationReferences } from '#shared/native-chat/input/quotes/native-chat-annotation-references'
+import { readableNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { translate } from '@/i18n/i18n'
 import { agentMessageTranscriptText } from '../../../../../../shared/agent-session/view/messages/agent-message-display-text'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'

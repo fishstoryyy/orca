@@ -8,7 +8,7 @@ import { NativeChatComposer } from '../composer/NativeChatComposer'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
 import { NativeChatSentAnnotations } from './NativeChatAnnotations'
-import { splitNativeChatAnnotations } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { splitNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 
 const sample =
   'If a status check times out, **retry twice**. If a payment times out, **retry twice**.\n\n- **Resume in Worktree** opens a terminal.\n- **Resume in New Chat** opens the conversation in chat.\n\n| Task | Local | Remote |\n| --- | --- | --- |\n| Retry | Allowed | Allowed |\n\n```js\nif (pending) {\n  retry()\n}\n```'

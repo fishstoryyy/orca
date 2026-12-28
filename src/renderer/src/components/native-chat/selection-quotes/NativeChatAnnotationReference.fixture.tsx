@@ -8,8 +8,8 @@ import {
 import { useNativeChatMessageReveal } from '../viewport/navigation/use-native-chat-message-reveal'
 import { useNativeChatRailJumpLanding } from '../viewport/navigation/use-native-chat-rail-jump-landing'
 import { useNativeChatNavigationRequest } from '../viewport/navigation/use-native-chat-navigation-request'
-import { withNativeChatAnnotations } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import { withNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 
 const context: NativeChatTranscriptRowContext = {
   expandSignal: false,

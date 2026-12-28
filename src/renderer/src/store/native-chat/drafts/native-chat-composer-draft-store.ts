@@ -170,7 +170,8 @@ export function updateNativeChatComposerDraft(
     }
     return
   }
-  if (text === '' && images.length === 0 && !annotations?.length && !targetSelection) {
+  const hasAnnotations = Boolean(annotations?.length)
+  if (text === '' && images.length === 0 && !hasAnnotations && !targetSelection) {
     installNativeChatDraftRecord(scopeKey)
     reconcileRestoredImageChecks(scopeKey, [])
     notifyScope(scopeKey)
@@ -189,7 +190,7 @@ export function updateNativeChatComposerDraft(
     ...(launchMoveTarget ? { launchMoveTarget } : {}),
     ...(launchReceipt ? { launchReceipt } : {}),
     text,
-    ...(annotations?.length ? { annotations } : {}),
+    ...(hasAnnotations ? { annotations } : {}),
     ...(pastedTextFiles && Object.keys(pastedTextFiles).length ? { pastedTextFiles } : {}),
     ...(document ? { document } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),

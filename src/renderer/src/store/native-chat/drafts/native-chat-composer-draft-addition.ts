@@ -1,4 +1,4 @@
-import { mergeNativeChatAnnotations } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { mergeNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 // Keep additions replayable so late hydration and crash recovery merge returned text/images without replacing the draft.
 
 import type { JSONContent } from '@tiptap/react'

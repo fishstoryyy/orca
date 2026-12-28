@@ -1,4 +1,4 @@
-import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import type { OrchestrationAgentReference } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 
 /** What a mounted message box offers code that does not draw it. */

@@ -1,4 +1,4 @@
-import { readableAnnotationReferences } from '../../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
+import { readableAnnotationReferences } from '#shared/native-chat/input/quotes/native-chat-annotation-references'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'

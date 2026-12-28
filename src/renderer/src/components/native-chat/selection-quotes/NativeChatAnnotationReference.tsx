@@ -13,7 +13,7 @@ import {
   resolveAnnotationReference,
   type AnnotationBatch,
   type AnnotationReference
-} from '../../../../../shared/native-chat/input/quotes/native-chat-annotation-references'
+} from '#shared/native-chat/input/quotes/native-chat-annotation-references'
 import { requestNativeChatMessageReveal } from '../composer/reply/native-chat-reply-context'
 
 export const AnswerAnnotations = createContext<readonly AnnotationBatch[]>([])

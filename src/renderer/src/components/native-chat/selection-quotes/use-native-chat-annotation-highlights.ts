@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import type { NativeChatAnnotation } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { annotationRange } from './native-chat-annotation-range'
 
 export function useNativeChatAnnotationHighlights(

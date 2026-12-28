@@ -115,9 +115,10 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       (structuredTransport?.runtime === 'remote' && structuredTransport.sessionPending === true)
 
     const editor = { textareaRef, setDraft, setCaret, setActiveSuggestion }
+    const isLaunching = Boolean(launchPrompt || pending)
     const { picker, orcaCommands, sideChat, sideChatOpening, sideChatSent } =
       useNativeChatComposerCommandPicker({
-        mode: editSession ? 'edit' : launchPrompt || pending ? 'launch' : undefined,
+        mode: editSession ? 'edit' : isLaunching ? 'launch' : undefined,
         agent,
         terminalTabId,
         draftScopeKey,
@@ -178,7 +179,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     const root = useRef<HTMLDivElement>(null)
     const handlePasteEvent = useNativeChatComposerHandle(localHandle, {
       sendAnnotation:
-        editSession || launchPrompt || pending || room
+        editSession || isLaunching || room
           ? undefined
           : async (item) =>
               !disabled && sendNativeChatAnnotation(item, agent, structuredTransport, sendPty),
@@ -274,7 +275,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       sendPty,
       sendStructured,
       submitEmpty: launchPrompt?.onEmptySubmit,
-      orcaCommands: pending || launchPrompt ? undefined : orcaCommands,
+      orcaCommands: isLaunching ? undefined : orcaCommands,
       setDraft,
       setCaret
     })
@@ -294,8 +295,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       orcaCommand: submission.orcaCommand,
       goalMode: goalMode.active,
       ...mentions.sendHold,
-      sideChatOpening: !pending && !launchPrompt && sideChatOpening(draft),
-      sideChatSent: !pending && !launchPrompt && sideChatSent(draft)
+      sideChatOpening: !isLaunching && sideChatOpening(draft),
+      sideChatSent: !isLaunching && sideChatSent(draft)
     })
 
     const { send, chooseEditItem, fieldOverrides, dispatchPickerCommand } =

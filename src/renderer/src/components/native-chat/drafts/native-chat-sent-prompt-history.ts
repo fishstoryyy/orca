@@ -1,7 +1,7 @@
 import {
   splitNativeChatAnnotations,
   type NativeChatAnnotation
-} from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 // Derive recall from the visible conversation at keypress so reloads, remounts and other clients’ sends need no separate history.
 
 import { deriveNativeChatRowContent } from '../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'

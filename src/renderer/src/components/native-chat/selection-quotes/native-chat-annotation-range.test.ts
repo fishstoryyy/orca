@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it } from 'vitest'
 import { annotationRange, chatAnnotationSource } from './native-chat-annotation-range'
-import { withNativeChatAnnotations } from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+import { withNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 
 it('anchors a repeated selection across toolbar and separator changes without sending neighboring text', () => {
   const host = document.createElement('div')

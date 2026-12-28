@@ -3,7 +3,7 @@ import {
   readableNativeChatAnnotations,
   splitNativeChatAnnotations,
   type NativeChatAnnotation
-} from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 import { useContext } from 'react'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'

@@ -1,7 +1,7 @@
 import {
   splitNativeChatAnnotations,
   withNativeChatAnnotations
-} from '../../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 import {
   nativeChatReplyTargetFromSentText,
   readNativeChatReplyTarget,

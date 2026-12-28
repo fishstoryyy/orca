@@ -1,7 +1,7 @@
 import {
   nativeChatAnnotations,
   type NativeChatAnnotation
-} from '../../../../../shared/native-chat/input/quotes/native-chat-annotations'
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 // Use IndexedDB so drafts do not compete with settings for localStorage quota.
 
 import type { JSONContent } from '@tiptap/react'
