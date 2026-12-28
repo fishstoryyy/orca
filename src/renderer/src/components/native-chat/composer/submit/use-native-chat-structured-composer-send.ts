@@ -253,7 +253,7 @@ export function useNativeChatStructuredComposerSend({
           // Read if the message comes back: only a reply this send took, still undecided since, returns.
           ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
         },
-        consume
+        structuredTransport.keepDraftUntilAccepted ? undefined : consume
       )
         .then(({ accepted, error, refusedWhile, revealsTranscript }) => {
           if (!hostCommand || isCurrent()) {
