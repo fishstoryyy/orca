@@ -35,11 +35,13 @@ import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
 import { findEditablePrimarySelectionPasteTarget } from '@/lib/clipboard/primary-selection/primary-selection-paste'
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
 import { NativeChatSelectionQuote } from '../../selection-quotes/NativeChatSelectionQuote'
+import { NativeChatSelectionComment } from '../../selection-quotes/NativeChatAnnotationEditor'
 import { NativeChatPaneMenuItems } from './NativeChatPaneMenuItems'
 import { NativeChatStructuredPaneMenuItems } from './NativeChatStructuredPaneMenuItems'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import { AgentSessionContextCopyMenuItem } from '@/components/terminal-pane/clipboard/AgentSessionContextCopyMenuItem'
 import {
+  menuPointMissesSelection,
   noNativeChatContextMenuTarget,
   readNativeChatContextMenuTarget,
   type NativeChatContextMenuTarget,
@@ -58,6 +60,7 @@ import { useNativeChatShownChat } from '../ownership/use-native-chat-shown-chat'
 import type { NativeChatSessionMenuSource } from './use-native-chat-session-context-actions'
 
 type NativeChatContextMenuState = {
+  comment?: NativeChatContextMenuTarget['comment']
   open: boolean
   /** The chat it was opened in; its targets mean nothing in another one. */
   shownChat: string | undefined
@@ -176,8 +179,8 @@ export function useNativeChatContextMenu({
   const hasItems =
     hasEditItems || hasSessionItems || chatPane !== undefined || resolveOrcaSessionId !== undefined
 
-  if (state.open && (!enabled || state.shownChat !== shownChat)) {
-    setState({ ...state, open: false, image: undefined })
+  if ((state.open || state.comment) && (!enabled || state.shownChat !== shownChat)) {
+    setState({ ...state, open: false, image: undefined, comment: undefined })
   }
 
   const onContextMenuCapture = useCallback(
@@ -241,10 +244,22 @@ export function useNativeChatContextMenu({
       <DropdownMenu open={enabled && state.open && hasItems} onOpenChange={setOpen} modal={false}>
         {/* Mounted here as the menu root adds no DOM; it steps aside while the menu is open. */}
         <NativeChatSelectionQuote
-          rootRef={rootRef}
-          composerRef={composerRef}
-          enabled={enabled && !(state.open && hasItems)}
+          manual
+          {...{ rootRef, composerRef }}
+          enabled={enabled && !state.open}
         />
+        {state.comment ? (
+          <NativeChatSelectionComment
+            composerRef={composerRef}
+            point={state.point}
+            comment={state.comment}
+            close={() =>
+              setState((prev) =>
+                prev.comment === state.comment ? { ...prev, comment: undefined } : prev
+              )
+            }
+          />
+        ) : null}
         <DropdownMenuPointAnchor {...state.point} />
         <DropdownMenuContent
           // A swapped-out chat's menu goes at once rather than fading out over the next chat.
@@ -277,6 +292,9 @@ export function useNativeChatContextMenu({
           {hasSelection ? <NativeChatSelectionCopyMenuItem text={state.selectedText} /> : null}
           <NativeChatContextMenuTargetItems
             target={target}
+            onComment={() =>
+              setState((prev) => ({ ...prev, open: false, comment: target.comment }))
+            }
             onQuote={(text) => {
               flushSync(() => setState((prev) => ({ ...prev, open: false })))
               composerRef.current?.appendText(formatNativeChatQuote(text))
@@ -344,29 +362,6 @@ function keepSelectionThroughMenuPress(event: React.PointerEvent<HTMLElement>): 
   ) {
     event.preventDefault()
   }
-}
-
-// Native menus act on what was pressed, so a selection the press missed is not offered.
-function menuPointMissesSelection(x: number, y: number): boolean {
-  const selection = window.getSelection()
-  const shadow = selection ? shadowTreeSelection(selection) : null
-  // Without the shadow root named, the caret resolves to the diff card's host, outside its rows.
-  const caret = document.caretPositionFromPoint?.(
-    x,
-    y,
-    shadow?.host.shadowRoot ? { shadowRoots: [shadow.host.shadowRoot] } : undefined
-  )
-  const node = caret?.offsetNode
-  // A text control's caret offset counts its value, not DOM children, so it maps to no DOM point.
-  if (
-    !caret ||
-    !selection?.rangeCount ||
-    node instanceof HTMLInputElement ||
-    node instanceof HTMLTextAreaElement
-  ) {
-    return false
-  }
-  return !(shadow?.range ?? selection.getRangeAt(0)).isPointInRange(caret.offsetNode, caret.offset)
 }
 
 // Why: only Chromium's own menu for a typing target carries the OS spellchecker's suggestions.

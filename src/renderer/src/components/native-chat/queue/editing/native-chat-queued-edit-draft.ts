@@ -1,4 +1,8 @@
 import {
+  splitNativeChatAnnotations,
+  withNativeChatAnnotations
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
+import {
   nativeChatReplyTargetFromSentText,
   readNativeChatReplyTarget,
   releaseNativeChatReplyScope,
@@ -73,9 +77,10 @@ export function createNativeChatQueuedEditDraft(
   const scopeKey = `queued-edit:${createUuidV4()}`
   const kept = queuedEditKeptImages(body)
   // The card's reply quote is edited as a reply strip on this scope and put back on save.
-  const { rest, target: reply } = nativeChatReplyTargetFromSentText(
+  const { text: sent, annotations } = splitNativeChatAnnotations(
     queuedMessageEditableText(body) ?? ''
   )
+  const { rest, target: reply } = nativeChatReplyTargetFromSentText(sent)
   if (reply) {
     setNativeChatReplyTarget(scopeKey, reply, { ephemeral: true })
   }
@@ -85,6 +90,7 @@ export function createNativeChatQueuedEditDraft(
   )
   const initial: NativeChatComposerDraft = {
     text,
+    annotations,
     document: seedPromptSkillReferences(promptTextContent(text), body.skills),
     images: kept.map(({ id, block }) => ({ id, path: block.path ?? block.url ?? '' }))
   }
@@ -110,7 +116,10 @@ export function nativeChatQueuedEditInput(
     draft.images.map(({ id }) => id)
   )
   const reply = readNativeChatReplyTarget(edit.scopeKey)
-  const text = withNativeChatReplyContext(words, reply, 'the agent')
+  const text = withNativeChatAnnotations(
+    withNativeChatReplyContext(words, reply, 'the agent'),
+    draft.annotations
+  )
   const images = draft.images.map(
     (image) =>
       edit.kept.find((entry) => sameQueuedEditImage(entry.image, image))?.block ?? {
@@ -184,6 +193,7 @@ export function handBackNativeChatQueuedEdit(
     text,
     document,
     images,
+    annotations: dirty ? draft.annotations : undefined,
     pastedTextFiles: draft.pastedTextFiles
   })
   redirectNativeChatEditDraft(edit.scopeKey, edit.destination)
@@ -195,7 +205,12 @@ export function handBackNativeChatQueuedEdit(
       operation.scopeKey = edit.destination
     }
   }
-  return text !== '' || images.length > 0 || pending.length > 0
+  return (
+    text !== '' ||
+    (dirty && Boolean(draft.annotations?.length)) ||
+    images.length > 0 ||
+    pending.length > 0
+  )
 }
 
 export function discardNativeChatQueuedEdit(edit: NativeChatQueuedEditDraft): void {

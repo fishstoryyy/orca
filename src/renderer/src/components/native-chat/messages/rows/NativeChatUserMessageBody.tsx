@@ -1,3 +1,6 @@
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
+import { NativeChatSentAnnotations } from '../../selection-quotes/NativeChatAnnotations'
+import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 // The words of something the person said in the chat: their prompts, and their comments on items.
 import { useMemo, type ReactNode } from 'react'
 import type { NativeChatBlock } from '#shared/native-chat/native-chat-types'
@@ -19,6 +22,7 @@ const MAX_PATH_LINK_TEXT_LENGTH = 16_000
 export function NativeChatUserMessageBody({
   messageId,
   prose,
+  annotations,
   replyQuote,
   markdown,
   drawnMarkdown,
@@ -29,6 +33,7 @@ export function NativeChatUserMessageBody({
 }: {
   messageId: string
   prose?: NativeChatBlock[]
+  annotations?: readonly NativeChatAnnotation[]
   replyQuote?: ReactNode
   markdown: string
   /** A Slack message's drawn form; copy and folding keep `markdown`. */
@@ -82,6 +87,7 @@ export function NativeChatUserMessageBody({
           }
         />
       ) : null}
+      <NativeChatSentAnnotations items={annotations} />
       {replyQuote}
       <NativeChatUserMessageFold
         messageId={messageId}
@@ -99,6 +105,7 @@ export function NativeChatUserMessageBody({
           renderText={(text) => (
             <NativeChatMarkdown
               rowKey={messageId}
+              {...NATIVE_CHAT_QUOTE_SOURCE_PROPS}
               data-native-chat-find-entry={messageId}
               content={text}
               variant="document"

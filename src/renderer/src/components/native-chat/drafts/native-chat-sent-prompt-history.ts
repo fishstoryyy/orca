@@ -1,3 +1,7 @@
+import {
+  splitNativeChatAnnotations,
+  type NativeChatAnnotation
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 // Derive recall from the visible conversation at keypress so reloads, remounts and other clients’ sends need no separate history.
 
 import { deriveNativeChatRowContent } from '../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
@@ -22,6 +26,7 @@ export type NativeChatSentPrompt = { id: string; prompt: string }
 
 /** Everything the composer's keydown needs to recall; absent leaves the arrows to the caret. */
 export type NativeChatComposerRecall = {
+  ownsAnnotations?: boolean
   source: NativeChatRecallSource
   position: NativeChatRecallPosition | null
   setPosition: (position: NativeChatRecallPosition | null) => void
@@ -32,7 +37,11 @@ export type NativeChatComposerRecall = {
 }
 
 /** Stable ids survive incoming messages; editing the recalled text ends recall. */
-export type NativeChatRecallPosition = { id: string; recalled: string }
+export type NativeChatRecallPosition = {
+  id: string
+  recalled: string
+  annotations?: readonly NativeChatAnnotation[]
+}
 
 export function isNativeChatRecallActive(
   position: NativeChatRecallPosition | null,
@@ -120,7 +129,11 @@ export function stepNativeChatPromptRecall(input: {
       ? prompts[active + 1]
       : prompts[active < 0 ? prompts.length - 1 : active - 1]
   if (next) {
-    return { position: { id: next.id, recalled: next.prompt }, draft: next.prompt }
+    const { text, annotations } = splitNativeChatAnnotations(next.prompt)
+    return {
+      position: { id: next.id, recalled: text, ...(annotations ? { annotations } : {}) },
+      draft: text
+    }
   }
   return input.direction === 'forward' ? { position: null, draft: '' } : null
 }
