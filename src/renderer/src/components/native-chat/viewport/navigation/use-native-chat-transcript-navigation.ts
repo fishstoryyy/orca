@@ -19,7 +19,10 @@ import {
 } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import { nativeChatRailJumpStep, useNativeChatHistoryJump } from './use-native-chat-history-jump'
-import { useNativeChatRailJumpLanding } from './use-native-chat-rail-jump-landing'
+import {
+  useNativeChatRailJumpLanding,
+  type NativeChatRailJump
+} from './use-native-chat-rail-jump-landing'
 import { useNativeChatBotLinkJump } from './use-native-chat-bot-link-jump'
 import { useNativeChatMessageReveal } from './use-native-chat-message-reveal'
 import { useNativeChatReadingPosition } from './use-native-chat-reading-position'
@@ -294,10 +297,10 @@ export function useNativeChatNavigation({
     scrollToBottom()
   }, [beginNavigation, returnToLive, scrollToBottom])
   const jumpToMessage = useCallback(
-    (messageId: string) => {
+    (messageId: string, annotation?: NativeChatRailJump['annotation']) => {
       beginNavigation()
       readerLeavesEnd()
-      issue({ kind: 'rail', messageId, requestId: nextRequestId() })
+      issue({ kind: 'rail', messageId, annotation, requestId: nextRequestId() })
     },
     [beginNavigation, issue, nextRequestId, readerLeavesEnd]
   )

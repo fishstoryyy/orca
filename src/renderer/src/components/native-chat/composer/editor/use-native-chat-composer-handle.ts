@@ -14,6 +14,7 @@ type UseNativeChatComposerHandleArgs = Parameters<typeof useNativeChatTypedInser
   Omit<UseNativeChatComposerPasteArgs, 'insertTypedText'> & {
     /** Intake only: captured with the paste action, never consulted during settlement. */
     resend?: NativeChatComposerHandle['resend']
+    sendAnnotation?: NativeChatComposerHandle['sendAnnotation']
     /** A structured chat's editor while it shows this scope, where a long paste saved as a file lands. */
     pastedTextEditor: (() => NativeChatComposerInput | null) | null
     /** Text this long pastes as a "Pasted text" file; defaults to chat's. */
@@ -101,6 +102,8 @@ export function useNativeChatComposerHandle(
       isComposing,
       focus,
       resend: args.resend,
+      annotationScope: args.sendAnnotation ? attachmentScopeKey : undefined,
+      sendAnnotation: args.sendAnnotation,
       insertTypedText,
       replaceText,
       insertPastedText: insertPastedTextOrFile,
@@ -116,6 +119,8 @@ export function useNativeChatComposerHandle(
       isComposing,
       focus,
       args.resend,
+      args.sendAnnotation,
+      attachmentScopeKey,
       insertTypedText,
       replaceText,
       insertPastedTextOrFile,

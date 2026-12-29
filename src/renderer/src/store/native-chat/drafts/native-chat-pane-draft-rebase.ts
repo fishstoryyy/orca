@@ -167,6 +167,7 @@ export function rebasePaneDraft(
   const input = edited ?? EMPTY
   const latest = stored ?? EMPTY
   if (
+    JSON.stringify(base.annotations) === JSON.stringify(latest.annotations) &&
     sameText(base, latest) &&
     samePastedTextFiles(base.pastedTextFiles, latest.pastedTextFiles) &&
     sameNativeChatComposerDraftImages(base.images, latest.images) &&
@@ -180,7 +181,20 @@ export function rebasePaneDraft(
     JSON.stringify(input.targetSelection) === JSON.stringify(base.targetSelection)
       ? latest.targetSelection
       : input.targetSelection
-  if (!text && !images.length && !targetSelection) {
+  const items = new Map(latest.annotations?.map((item) => [item.id, item]))
+  for (const held of base.annotations ?? []) {
+    if (!input.annotations?.some((item) => item.id === held.id)) {
+      items.delete(held.id)
+    }
+  }
+  for (const item of input.annotations ?? []) {
+    if (
+      !base.annotations?.some((held) => held.id === item.id && held.annotation === item.annotation)
+    ) {
+      items.set(item.id, item)
+    }
+  }
+  if (!text && !images.length && !items.size && !targetSelection) {
     return null
   }
   return {
@@ -188,6 +202,7 @@ export function rebasePaneDraft(
     document,
     skillOrigin,
     images,
+    ...(items.size ? { annotations: [...items.values()] } : {}),
     targetSelection,
     pastedTextFiles: editedPastes(base, input, latest, text),
     owner: input.owner ?? base.owner ?? latest.owner,

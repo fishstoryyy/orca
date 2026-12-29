@@ -17,10 +17,11 @@ const DOUBLE_CLICK_SETTLE_MS = 500
 
 type QuoteRequest = {
   text: string
+  selectedText?: string
   anchor: SelectionPopoverAnchor
 }
 
-export type QuotableSelection = { text: string; range: Range }
+export type QuotableSelection = { text: string; selectedText?: string; range: Range }
 
 /** Offers "Add to chat" beside a settled selection inside `rootRef` that `readQuotable` accepts. */
 export function SelectionAddToChatPopover({
@@ -36,7 +37,7 @@ export function SelectionAddToChatPopover({
   /** Runs once per changed selection, before the offer is read. */
   onSelectionSettled?: (root: HTMLElement) => void
   /** `button` is where the offer was clicked, for a surface that opens a menu from it. */
-  onAdd: (text: string, button: DOMRect) => void
+  onAdd: (text: string, button: DOMRect, selectedText: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [request, setRequest] = useState<QuoteRequest | null>(null)
@@ -93,7 +94,11 @@ export function SelectionAddToChatPopover({
           show(null)
           return
         }
-        show({ text: quotable.text, anchor: selectionPopoverAnchor(quotable.range, point) })
+        show({
+          text: quotable.text,
+          selectedText: quotable.selectedText,
+          anchor: selectionPopoverAnchor(quotable.range, point)
+        })
       }, delay)
     }
     const onMouseUp = (event: MouseEvent): void => {
@@ -159,7 +164,11 @@ export function SelectionAddToChatPopover({
               onClick={(event) => {
                 // Taken or not (the composer may have locked since), the offer is spent.
                 setRequest(null)
-                onAdd(request.text, event.currentTarget.getBoundingClientRect())
+                onAdd(
+                  request.text,
+                  event.currentTarget.getBoundingClientRect(),
+                  request.selectedText ?? request.text
+                )
               }}
             >
               <Quote />

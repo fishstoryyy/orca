@@ -31,6 +31,7 @@ export function nativeChatQueuedEditValueKey(
     draft.text,
     draft.document ?? promptTextContent(draft.text),
     draft.images,
+    draft.annotations,
     Object.entries(draft.pastedTextFiles ?? {})
       .filter(([id]) => draft.text.includes(nativeChatPastedTextToken(id)))
       .sort(([a], [b]) => a.localeCompare(b)),

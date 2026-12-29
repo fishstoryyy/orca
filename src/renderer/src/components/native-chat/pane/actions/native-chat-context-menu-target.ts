@@ -1,12 +1,22 @@
+import { chatAnnotationSource } from '../../selection-quotes/native-chat-annotation-range'
 import type { FileLinkActions } from '@/components/terminal-pane/links/files/terminal-file-link-actions'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import type { NativeChatFileLinkContext } from '../../links/actions/native-chat-file-link-context'
 import { nativeChatLinkActions } from '../../links/actions/native-chat-link-target-actions'
-import { readNativeChatQuotableSelection } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import {
+  readNativeChatQuotableSelection,
+  shadowTreeSelection
+} from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import type { NativeChatMessageListHandle } from '../../messages/actions/use-native-chat-reveal-latest'
 import type { NativeChatReplySource } from '@/store/native-chat/replies/native-chat-reply-target'
 
+export type SelectionComment = {
+  scope: string
+  selection: NonNullable<ReturnType<typeof chatAnnotationSource>>
+}
+
 export type NativeChatContextMenuTarget = {
+  comment?: SelectionComment
   /** The selection the "Add to chat" offer would quote. */
   quoteText: string | null
   link: FileLinkActions | null
@@ -36,7 +46,7 @@ export type NativeChatLinkContextResolver = (
 
 export type NativeChatContextMenuTargetSources = {
   root: HTMLElement | null
-  composer: Pick<NativeChatComposerHandle, 'acceptsText'> | null
+  composer: Pick<NativeChatComposerHandle, 'acceptsText' | 'annotationScope'> | null
   messageList: Partial<
     Pick<NativeChatMessageListHandle, 'messageCopyText' | 'messageReplyBot'>
   > | null
@@ -62,7 +72,11 @@ export function readNativeChatContextMenuTarget(
     messageRow?.getAttribute('data-native-chat-bot-fold-member')
   const author = messageRow?.getAttribute('data-native-chat-message-author')
   const messageText = (messageId && messageList?.messageCopyText?.(messageId)) || null
+  // The menu takes focus and may collapse the selection before its action runs.
+  const scope = composer?.annotationScope
+  const selection = quotable && scope ? chatAnnotationSource(quotable.range, quotable.text) : null
   return {
+    ...(selection && scope ? { comment: { scope, selection } } : {}),
     quoteText: quotable?.text ?? null,
     link:
       href && link
@@ -104,4 +118,27 @@ export function readNativeChatContextMenuTarget(
           }
         : null
   }
+}
+
+// Native menus act on what was pressed, so a selection the press missed is not offered.
+export function menuPointMissesSelection(x: number, y: number): boolean {
+  const selection = window.getSelection()
+  const shadow = selection ? shadowTreeSelection(selection) : null
+  // Without the shadow root named, the caret resolves to the diff card's host, outside its rows.
+  const caret = document.caretPositionFromPoint?.(
+    x,
+    y,
+    shadow?.host.shadowRoot ? { shadowRoots: [shadow.host.shadowRoot] } : undefined
+  )
+  const node = caret?.offsetNode
+  // A text control's caret offset counts its value, not DOM children, so it maps to no DOM point.
+  if (
+    !caret ||
+    !selection?.rangeCount ||
+    node instanceof HTMLInputElement ||
+    node instanceof HTMLTextAreaElement
+  ) {
+    return false
+  }
+  return !(shadow?.range ?? selection.getRangeAt(0)).isPointInRange(caret.offsetNode, caret.offset)
 }
