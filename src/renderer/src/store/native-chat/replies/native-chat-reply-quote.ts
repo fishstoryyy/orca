@@ -1,3 +1,4 @@
+import { splitNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 // The words a reply sends: a quote of the message it answers, written for the agent, and how the
 // app reads that quote back out of sent text.
 
@@ -16,7 +17,12 @@ export const NATIVE_CHAT_REPLY_EXCERPT_MAX = 500
 
 /** The message's own words: an earlier reply's quote, fence delimiters and prose markers are left out. */
 function nativeChatReplyOwnWords(text: string): string {
-  const own = nativeChatReplyQuoteOf(text)?.rest ?? text
+  const parsed = splitNativeChatAnnotations(text)
+  const own =
+    nativeChatReplyQuoteOf(parsed.text)?.rest ??
+    (parsed.text ||
+      parsed.annotations?.map((item) => item.annotation || item.text).join('\n') ||
+      '')
   const lines: string[] = []
   for (const { line, block, closes } of fencedLines(own.replaceAll('\r\n', '\n'))) {
     if (closes || block?.open.start === line.start) {

@@ -18,15 +18,20 @@ export function useNativeChatMessageReveal({
   slots: readonly NativeChatTranscriptSlot[]
   scrollRef: React.RefObject<HTMLDivElement | null>
   subagentId: string | null
-  jumpToMessage: (messageId: string) => void
+  jumpToMessage: (messageId: string, annotation?: NativeChatRevealMessage['annotation']) => void
 }): void {
   const revealMessage = useCallback(
-    ({ messageId }: NativeChatRevealMessage, probe: boolean): string | null => {
-      if (!messageId || nativeChatSlotIndexOf(slots, messageId) < 0) {
+    ({ messageId, annotation }: NativeChatRevealMessage, probe: boolean): string | null => {
+      const slot = messageId ? slots[nativeChatSlotIndexOf(slots, messageId)] : undefined
+      if (!slot || (annotation && slot.kind === 'message' && !slot.drawsMessage)) {
         return null
       }
       if (!probe) {
-        jumpToMessage(messageId)
+        if (annotation) {
+          jumpToMessage(messageId, annotation)
+        } else {
+          jumpToMessage(messageId)
+        }
       }
       return messageId
     },

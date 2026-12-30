@@ -259,7 +259,11 @@ export function moveNativeChatComposerDraft(
     return
   }
   const source = readNativeChatComposerDraft(sourceScope)
-  const nonempty = source.text !== '' || source.images.length > 0 || source.targetSelection
+  const nonempty =
+    source.text !== '' ||
+    source.images.length > 0 ||
+    source.annotations?.length ||
+    source.targetSelection
   const launch = nonempty && pendingCreationId(sourceScope)
   if (launch) {
     owner ??= resolveNativeChatComposerDraftOwner(destinationScope) ?? source.owner

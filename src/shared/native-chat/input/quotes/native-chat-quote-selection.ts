@@ -213,6 +213,15 @@ export function shadowTreeSelection(selection: Selection): { host: Element; rang
   return { host, range }
 }
 
+export function nativeChatQuoteOptions(
+  edges: ReturnType<typeof selectedTextEdges>
+): SelectionTextOptions {
+  return {
+    listMarkers: selectedTextEntersListItem(edges),
+    codeFences: selectedTextTouchesCodeBlock(edges)
+  }
+}
+
 export function readNativeChatQuotableSelection(
   root: HTMLElement
 ): { text: string; range: Range } | null {
@@ -242,18 +251,16 @@ export function readNativeChatQuotableSelection(
       return null
     }
   } else if (root.contains(range.commonAncestorContainer)) {
-    const text = nativeChatSelectionText(selection, root, {
-      listMarkers: selectedTextEntersListItem(edges),
-      codeFences: selectedTextTouchesCodeBlock(edges)
-    }).trim()
+    const text = nativeChatSelectionText(selection, root, nativeChatQuoteOptions(edges)).trim()
     return text === '' ? null : { text, range }
   }
   const clamped = clampRangeTo(range, source)
   const clampedEdges = selectedTextEdges(clamped)
-  const text = serializeVisibleRangeText(clamped, source, {
-    listMarkers: selectedTextEntersListItem(clampedEdges),
-    codeFences: selectedTextTouchesCodeBlock(clampedEdges)
-  }).trim()
+  const text = serializeVisibleRangeText(
+    clamped,
+    source,
+    nativeChatQuoteOptions(clampedEdges)
+  ).trim()
   return text === '' ? null : { text, range: clamped }
 }
 

@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import { copySelectedTextFromUserInput } from '@/lib/clipboard/copy-selected-text-from-user-input'
-import { useAppStore } from '../../../store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import {
   formatNativeChatQuote,
@@ -10,9 +10,6 @@ import { readNativeChatTranscriptSelection } from './native-chat-transcript-sele
 import { SelectionAddToChatPopover } from './SelectionAddToChatPopover'
 
 function copyTranscriptSelectionOnSelect(root: HTMLElement): void {
-  if (!useAppStore.getState().settings?.terminalClipboardOnSelect) {
-    return
-  }
   // Swallowed like the terminal's copy on select: a failed copy leaves the selection to retry.
   void copySelectedTextFromUserInput({
     text: readNativeChatTranscriptSelection(root),
@@ -36,20 +33,26 @@ export function composerQuoteTarget(
 export function NativeChatSelectionQuote({
   rootRef,
   composerRef,
-  enabled
+  enabled,
+  manual = false
 }: {
   rootRef: RefObject<HTMLElement | null>
   composerRef: RefObject<NativeChatQuoteTarget | null>
   enabled: boolean
-}): React.JSX.Element {
+  manual?: boolean
+}): React.JSX.Element | null {
+  const copyOnSelect = useAppStoreKey('settings', (settings) => settings?.terminalClipboardOnSelect)
+  if (manual && !copyOnSelect) {
+    return null
+  }
   return (
     <SelectionAddToChatPopover
       rootRef={rootRef}
       enabled={enabled}
       readQuotable={(root) =>
-        composerRef.current?.acceptsText() ? readNativeChatQuotableSelection(root) : null
+        !manual && composerRef.current?.acceptsText() ? readNativeChatQuotableSelection(root) : null
       }
-      onSelectionSettled={copyTranscriptSelectionOnSelect}
+      onSelectionSettled={copyOnSelect ? copyTranscriptSelectionOnSelect : undefined}
       onAdd={(text) => composerRef.current?.appendText(formatNativeChatQuote(text))}
     />
   )

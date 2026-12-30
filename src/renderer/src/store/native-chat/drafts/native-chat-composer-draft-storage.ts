@@ -1,3 +1,7 @@
+import {
+  nativeChatAnnotations,
+  type NativeChatAnnotation
+} from '#shared/native-chat/input/quotes/native-chat-annotations'
 // Use IndexedDB so drafts do not compete with settings for localStorage quota.
 
 import type { JSONContent } from '@tiptap/react'
@@ -37,6 +41,7 @@ export type NativeChatComposerTargetSelection = StructuredAgentSessionTargetSele
 
 export type NativeChatComposerDraft = {
   readonly text: string
+  readonly annotations?: readonly NativeChatAnnotation[]
   readonly pastedTextFiles?: Readonly<Record<string, string>>
   /** The editor's document for exactly `text`; dropped when the text changes without one. */
   readonly document?: JSONContent
@@ -268,6 +273,9 @@ export function parseStoredNativeChatComposerDraft(
     : undefined
   const owner = parseDraftOwner(value.owner)
   const launchMoveTarget = parseLaunchMoveTarget(value.launchMoveTarget)
+  const annotations = value.annotations
+    ? nativeChatAnnotations.safeParse(value.annotations).data
+    : undefined
   const span = value.paneTransferSpan
   const parsedDocument = text !== '' && isEditorDocument(document) ? document : undefined
   const rawSkillOrigin =
@@ -284,6 +292,7 @@ export function parseStoredNativeChatComposerDraft(
     : undefined
   return {
     text,
+    ...(annotations?.length ? { annotations } : {}),
     ...(pastedTextFiles ? { pastedTextFiles } : {}),
     ...(parsedDocument ? { document: parsedDocument } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
@@ -325,6 +334,7 @@ export function removeLegacyLocalStorageNativeChatComposerDrafts(): void {
 export type NativeChatComposerDraftChange = {
   launchReceipt?: string
   text?: string
+  annotations?: readonly NativeChatAnnotation[]
   pastedTextFiles?: Readonly<Record<string, string>>
   /** Present, even as undefined, to replace the document. */
   document?: JSONContent

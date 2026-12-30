@@ -236,15 +236,15 @@ export function useNativeChatComposerKeyDown({
       const arrow = event.key === 'ArrowUp' || event.key === 'ArrowDown'
       // A modified arrow selects or jumps; attachments make the composer non-empty.
       const plain = !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey
-      if (!arrow || !plain || hasAttachments) {
+      if (!arrow || !plain) {
         return
       }
-      if (event.key === 'ArrowUp' && draft === '' && editNewestQueued?.()) {
+      if (!hasAttachments && event.key === 'ArrowUp' && draft === '' && editNewestQueued?.()) {
         event.preventDefault()
         return
       }
       const recall = recallRef.current
-      if (!recall) {
+      if (!recall || (hasAttachments && !recall.ownsAnnotations)) {
         return
       }
       const recalling = isNativeChatRecallActive(recall.position, draft)
