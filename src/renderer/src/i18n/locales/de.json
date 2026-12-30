@@ -134,7 +134,7 @@
       "fullPageView": "Diese Seite hat keine Zeile in der Seitenleiste",
       "archived": "Archivierte Arbeitsbereiche werden in der Seitenleiste nicht aufgeführt",
       "botsOff": "Die Seitenleiste zeigt keine Bots an, daher fehlt auch dieser Bot in der Liste",
-      "projectsHidden": "Bereich „Projekte“ einblenden, um diesen Arbeitsbereich anzuzeigen",
+      "projectsHidden": "Bereich „{{section}}“ einblenden, um diesen Arbeitsbereich anzuzeigen",
       "botHidden": "Dieser Bot ist pausiert und durch die Bot-Optionen ausgeblendet",
       "renameBotPage": "Die Seite eines Bots oder einer Gruppe ist kein Worktree. Zum Umbenennen „Umbenennen“ im Menü der Zeile verwenden.",
       "renameUnlisted": "Dieser Arbeitsbereich wird gerade nicht in der Seitenleiste aufgeführt und kann dort daher nicht umbenannt werden."
@@ -1203,8 +1203,8 @@
       "open": "Einstellungen der Seitenleiste",
       "intro": {
         "title": "Gestalte deine Seitenleiste",
-        "body": "Zeige nur die Bereiche, die du nutzt: Projekte, Bots oder die neue Threads-Ansicht.",
-        "bodyWithoutThreads": "Zeige nur die Bereiche, die du nutzt: Projekte oder Bots.",
+        "body": "Zeige nur die Bereiche, die du nutzt. Probiere die neue Threads-Ansicht aus.",
+        "bodyWithoutThreads": "Zeige nur die Bereiche, die du nutzt.",
         "notNow": "Nicht jetzt",
         "preview": "Ausprobieren",
         "previewTitle": "Wähle deine Bereiche",
@@ -2845,7 +2845,12 @@
       "signInFailedDetail": "Der Browser hat sie trotzdem geöffnet. Dort anmelden, um fortzufahren."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ist vom Team ausgeschaltet. LAN verwenden."
+      "teamDisabledRelay": "Orca Relay ist vom Team ausgeschaltet. LAN verwenden.",
+      "viewsBanner": {
+        "title": "Threads kommen bald auf Mobilgeräte",
+        "body": "Arbeitsbereiche und Bots funktionieren schon heute mobil. Threads kommen mit dem nächsten App-Update.",
+        "eta": "Voraussichtlich {{date}}"
+      }
     },
     "computerUse": {
       "teamDisabled": "Dein Team hat die Computersteuerung deaktiviert."
@@ -3589,22 +3594,6 @@
           "terminal": "terminal"
         }
       },
-      "animationOffload": {
-        "copy": "Ladekreise und pulsierende Anzeigen bewegen sich weiter, ohne für jedes Bild das ganze Fenster aufzuwecken. Das spart CPU und Akku, während Agenten arbeiten. Zum Anwenden neu starten.",
-        "killSwitched": "Von Orca für alle Benutzer pausiert, weil ein bekanntes Problem vorliegt.",
-        "paused": "Für diese Version nach Grafikabstürzen pausiert. Zum erneuten Versuch deaktivieren und wieder aktivieren.",
-        "active": "In dieser Sitzung aktiv.",
-        "restartBanner": "Starte Orca neu, um die Änderung anzuwenden.",
-        "restartNow": "Jetzt neu starten",
-        "title": "Native Animationen",
-        "description": "Verbraucht weniger CPU und Akku für Ladekreise und andere Ladeanimationen.",
-        "kw": {
-          "spinner": "Ladekreis",
-          "animation": "Animation",
-          "battery": "Akku",
-          "cpu": "CPU"
-        }
-      },
       "unifiedSidebar": {
         "title": "Einheitliche Seitenleiste",
         "description": "Threads und Arbeitsbereiche teilen sich eine Liste in der Seitenleiste, und „Neu“ öffnet eine Startseite statt des Erstellen-Dialogs. Ersetzt den Bereich „Threads“. Der Thread-Verlauf bleibt auf diesem Computer.",
@@ -3614,6 +3603,16 @@
           "workspaces": "Arbeitsbereiche",
           "projects": "Projekte",
           "archive": "archivieren"
+        }
+      },
+      "newAgentLoader": {
+        "title": "Neue Agent-Ladeanzeige",
+        "description": "Zeigt bewegte Punkte statt eines drehenden Rings, während ein Agent arbeitet.",
+        "kw": {
+          "loader": "Ladeanzeige",
+          "spinner": "Spinner",
+          "animation": "Animation",
+          "working": "arbeitet"
         }
       }
     },
@@ -9440,10 +9439,6 @@
           "openTerminalWarning_one": "{{count}} offenes Terminal in diesem Projekt wird geschlossen.",
           "openTerminalWarning_other": "{{count}} offene Terminals in diesem Projekt werden geschlossen."
         },
-        "SetupGuideSidebarEntry": {
-          "b0a7bfc34c": "Aus der Seitenleiste ausblenden",
-          "88d402b71d": "Checkliste für den Einstieg"
-        },
         "SetupScriptCodeBlock": {
           "showLess": "Weniger anzeigen",
           "showMore_one": "{{count}} weitere Zeile anzeigen",
@@ -10712,8 +10707,7 @@
         "guide": {
           "SetupGuideModal": {
             "3598a3ca0c": "Die grundlegenden Abläufe abschließen, die Orca für die parallele Arbeit mit Agenten nützlich machen.",
-            "48a9e5ef2d": "Erste Schritte",
-            "f3b5ffb2a6": "Checkliste ausblenden"
+            "48a9e5ef2d": "Erste Schritte"
           },
           "SetupGuideProgressRing": {
             "dac3a4724a": "{{value0}} von {{value1}} Einrichtungsschritten abgeschlossen"
@@ -27208,6 +27202,15 @@
           "body": "Mit dem Griff am Rand der Leiste das automatische Ausblenden umschalten. Nach der Tour auf den linken Fensterrand zeigen, um eine ausgeblendete Leiste einzublenden.",
           "action": "Fertig"
         }
+      },
+      "unifiedSidebar": {
+        "view": {
+          "title": "Wähle deine Seitenleisten-Ansicht",
+          "threads": "Flache Agentenliste",
+          "workspaces": "Agenten nach Git-Worktree gruppiert",
+          "example": "Beispiel",
+          "done": "Fertig"
+        }
       }
     },
     "dictation": {
@@ -30508,11 +30511,6 @@
       "title": "Orca im sicheren Grafikmodus neu starten?",
       "message": "Der Grafikprozess von Orca ist wiederholt abgestürzt.",
       "detail": "Der sichere Grafikmodus deaktiviert die Hardwarebeschleunigung und WebGL für diese Orca-Version. Terminals und 3D-Inhalte werden möglicherweise langsamer dargestellt. „Weiterlaufen lassen“ lässt die Grafikeinstellungen unverändert."
-    },
-    "restartWithoutAnimationOffload": {
-      "restartButton": "Neu starten",
-      "title": "Orca ohne native Animationen neu starten?",
-      "detail": "Native Animationen sind experimentell und könnten die Ursache sein. Sie bleiben ab dem nächsten Start deaktiviert, bis Orca aktualisiert wird oder du sie in den Einstellungen wieder einschaltest."
     }
   },
   "localBuild": {
@@ -36001,7 +35999,6 @@
     "contactGroup": "Bot-Gruppe",
     "contactBot": "Bot",
     "reasoning": "Denkprozess",
-    "openInTerminal": "Im Terminal öffnen",
     "commandNotRunnable": "Befehl nicht ausführbar",
     "otherAgents": "Andere Agenten",
     "terminalIgnoresModel": "{{agent}} verwendet im Terminal ein eigenes Modell. Deine Auswahl gilt für Chats.",
@@ -36817,8 +36814,7 @@
     "orcaFail": "Orca-Update fehlgeschlagen",
     "prep": "Vorbereitung…",
     "ready": "Orca bereit",
-    "readyTitle": "Orca v{{v}} bereit",
-    "restart": "Neu starten"
+    "readyTitle": "Orca v{{v}} bereit"
   },
   "window": {
     "workspaceHeader": {
@@ -37030,6 +37026,14 @@
     "stopUnconfirmed": "Der Stopp des Agenten konnte nicht bestätigt werden. Versuche erneut, den Thread zu löschen.",
     "closeError": "Der Thread konnte nicht geschlossen werden.",
     "deleteError": "Der Thread konnte nicht gelöscht werden.",
+    "deleteMenu": "Thread löschen",
+    "deleteCountMenu": "{{count}} Threads löschen",
+    "deleteCount": "{{count}} Threads löschen",
+    "deleteCountTitle": "{{count}} Threads löschen?",
+    "deleteWorkspace": "Alle Tabs werden geschlossen, laufende Aufgaben beendet und nicht gesendete Nachrichten verworfen. Gespeicherte Sitzungen bleiben erhalten.",
+    "filesKept": "Hier erstellte Dateien bleiben erhalten.",
+    "showFiles": "Dateien anzeigen",
+    "filesStayOnHost": "Dateien auf {{hosts}} bleiben erhalten.",
     "doneError": "Der Thread-Status konnte nicht gespeichert werden.",
     "closed": "Geschlossen",
     "open": "Offen",
@@ -37280,16 +37284,20 @@
     "noProject": "Kein Projekt",
     "command": "Auszuführender Befehl",
     "commandPlaceholder": "Auszuführender Befehl (optional)",
+    "openBrowser": "Browser öffnen",
+    "newFile": "Neue Datei",
     "disconnected": "{{name}} ist getrennt.",
     "branchInUse": "Ein Arbeitsbereich verwendet {{branch}} bereits.",
     "taskPlaceholder": "Aufgabe beschreiben, / für Skills, @ für Dateien",
     "taskPlaceholderFiles": "Aufgabe beschreiben, @ für Dateien",
     "baseBranchLookupFailedHelp": "Versuche es erneut oder wähle in den Optionen einen anderen Basis-Branch.",
     "missingBaseBranchHelp": "Erstelle einen ersten Commit (z. B. auf main) oder wähle in den Optionen einen anderen Basis-Branch und versuche es erneut.",
+    "moreProjects": "+{{count}} weitere",
     "projectOrFolder": "Projekt oder Ordner",
     "clearProject": "Ohne Projekt arbeiten",
     "startFrom": "Starten von",
     "whereSearch": "Arbeitsbereiche suchen",
+    "recentPlaces": "Zuletzt verwendet",
     "namedPlace": "{{place}} „{{name}}“",
     "findSource": "Issues, PRs und Branches suchen",
     "findGroupSource": "Issues und PRs suchen",
@@ -37329,6 +37337,16 @@
     "noMatchesHelp": "Versuche es mit weniger Wörtern oder füge einen Link ein.",
     "showClosedIssues": "Geschlossene Issues anzeigen",
     "showClosedPullRequests": "Zusammengeführte und geschlossene anzeigen",
-    "noTypedSources": "Noch keine Issues oder Pull Requests"
+    "noTypedSources": "Noch keine Issues oder Pull Requests",
+    "alwaysStartNew": "Immer in einem neuen Arbeitsbereich starten?",
+    "alwaysStartLast": "Immer im letzten Arbeitsbereich starten?"
+  },
+  "tabMove": {
+    "busy": "Dieser Tab wird noch gestartet. Versuche es gleich noch einmal.",
+    "stays": "Dieser Tab gehört zu seinem Arbeitsbereich.",
+    "unsaved": "Speichere diese Datei, bevor du sie in ein anderes Fenster verschiebst.",
+    "alreadyOpen": "Diese Datei ist in diesem Arbeitsbereich bereits geöffnet.",
+    "failed": "Der Tab konnte nicht in diesen Arbeitsbereich verschoben werden.",
+    "otherHost": "Tabs können nur zwischen Arbeitsbereichen auf demselben Host verschoben werden."
   }
 }

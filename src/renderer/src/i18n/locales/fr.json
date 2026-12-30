@@ -707,8 +707,8 @@
       "open": "Paramètres de la barre latérale",
       "intro": {
         "title": "Une barre latérale à votre image",
-        "body": "N’affichez que les sections que vous utilisez : Projets, Bots ou la nouvelle vue Fils.",
-        "bodyWithoutThreads": "N’affichez que les sections que vous utilisez : Projets ou Bots.",
+        "body": "N’affichez que les sections que vous utilisez. Essayez la nouvelle vue Fils.",
+        "bodyWithoutThreads": "N’affichez que les sections que vous utilisez.",
         "notNow": "Pas maintenant",
         "preview": "Essayer",
         "previewTitle": "Choisissez vos sections",
@@ -2194,7 +2194,12 @@
       "signInFailedDetail": "Votre navigateur l’a ouverte malgré tout. Connectez-vous-y pour continuer."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay est désactivé par votre équipe. Utilisez le LAN."
+      "teamDisabledRelay": "Orca Relay est désactivé par votre équipe. Utilisez le LAN.",
+      "viewsBanner": {
+        "title": "Les fils arrivent bientôt sur mobile",
+        "body": "Les espaces de travail et les bots fonctionnent déjà sur mobile. Les fils arriveront dans la prochaine mise à jour de l’app.",
+        "eta": "Prévu : {{date}}"
+      }
     },
     "computerUse": {
       "teamDisabled": "Computer Use est désactivé par votre équipe."
@@ -3146,22 +3151,6 @@
           "terminal": "terminal"
         }
       },
-      "animationOffload": {
-        "copy": "Les indicateurs et pulsations continuent de bouger sans réveiller toute la fenêtre à chaque image. Cela consomme moins de CPU et de batterie pendant que les agents travaillent. Redémarrez pour appliquer.",
-        "killSwitched": "Mises en pause par Orca pour tous les utilisateurs en raison d’un problème connu.",
-        "paused": "Mises en pause pour cette version après des plantages graphiques. Désactivez-les puis réactivez-les pour réessayer.",
-        "active": "Actives dans cette session.",
-        "restartBanner": "Redémarrez Orca pour appliquer la modification.",
-        "restartNow": "Redémarrer maintenant",
-        "title": "Animations natives",
-        "description": "Consomme moins de CPU et de batterie pour les indicateurs et autres animations de chargement.",
-        "kw": {
-          "spinner": "indicateur",
-          "animation": "animation",
-          "battery": "batterie",
-          "cpu": "cpu"
-        }
-      },
       "unifiedSidebar": {
         "title": "Barre latérale unifiée",
         "description": "Les fils et les espaces de travail partagent une même liste dans la barre latérale, et Nouveau ouvre une page d’accueil au lieu de la boîte de dialogue de création. Remplace la section Fils. L’historique des fils reste sur cet ordinateur.",
@@ -3171,6 +3160,16 @@
           "workspaces": "espaces de travail",
           "projects": "projets",
           "archive": "archiver"
+        }
+      },
+      "newAgentLoader": {
+        "title": "Nouvel indicateur d’agent",
+        "description": "Affiche des points animés au lieu d’un anneau qui tourne pendant qu’un agent travaille.",
+        "kw": {
+          "loader": "indicateur",
+          "spinner": "spinner",
+          "animation": "animation",
+          "working": "en cours"
         }
       }
     },
@@ -9115,10 +9114,6 @@
           "openTerminalWarning_other": "{{count}} terminaux ouverts dans ce projet seront fermés.",
           "openTerminalWarning_many": "{{count}} terminaux ouverts dans ce projet seront fermés."
         },
-        "SetupGuideSidebarEntry": {
-          "b0a7bfc34c": "Masquer de la barre latérale",
-          "88d402b71d": "Checklist d'intégration"
-        },
         "SetupScriptCodeBlock": {
           "showLess": "Afficher moins",
           "showMore_one": "Afficher {{count}} ligne de plus",
@@ -10415,8 +10410,7 @@
         "guide": {
           "SetupGuideModal": {
             "3598a3ca0c": "Terminez les workflows essentiels qui rendent Orca utile au travail parallèle avec des agents.",
-            "48a9e5ef2d": "Premiers pas",
-            "f3b5ffb2a6": "Masquer la liste"
+            "48a9e5ef2d": "Premiers pas"
           },
           "SetupGuideProgressRing": {
             "dac3a4724a": "{{value0}} étapes de configuration sur {{value1}} terminées"
@@ -27150,6 +27144,15 @@
           "body": "Utilisez l’onglet sur le bord de la barre pour activer ou désactiver le masquage automatique. Après la visite, pointez le bord gauche de la fenêtre pour afficher la barre masquée.",
           "action": "Terminé"
         }
+      },
+      "unifiedSidebar": {
+        "view": {
+          "title": "Choisissez la vue de votre barre latérale",
+          "threads": "Liste d'agents à plat",
+          "workspaces": "Agents regroupés par worktree git",
+          "example": "Exemple",
+          "done": "Terminé"
+        }
       }
     },
     "dictation": {
@@ -27746,7 +27749,7 @@
       "fullPageView": "Cette page n’a pas de ligne dans la barre latérale",
       "archived": "Les espaces de travail archivés ne sont pas listés dans la barre latérale",
       "botsOff": "Ce bot ne figure pas dans la liste, car les bots sont masqués dans la barre latérale",
-      "projectsHidden": "Affichez la section Projets pour voir cet espace de travail",
+      "projectsHidden": "Affichez la section {{section}} pour voir cet espace de travail",
       "botHidden": "Ce bot est en pause et masqué par les options des bots",
       "renameBotPage": "La page d’un bot ou d’un groupe n’est pas un worktree. Pour le renommer, utilisez Renommer dans le menu de sa ligne.",
       "renameUnlisted": "Cet espace de travail n’est pas listé dans la barre latérale pour le moment, il ne peut donc pas y être renommé."
@@ -28089,7 +28092,23 @@
       "filter": "Filtrer",
       "doneThreads": "Fils marqués comme terminés",
       "plainTerminals": "Terminaux simples",
-      "closedThreads": "Fils fermés"
+      "closedThreads": "Fils fermés",
+      "intro": {
+        "title": "Commencez n’importe où, suivez tout dans Fils",
+        "body": "Saisissez une tâche et choisissez où l’exécuter. La nouvelle vue Fils regroupe les chats de tous vos espaces de travail.",
+        "task": "Corriger le bug de paiement",
+        "workspace": "checkout-fix",
+        "otherTask": "Afficher le nombre d’articles du panier",
+        "otherWorkspace": "cart-badge",
+        "threadsTitle": "Nouveau : vue Fils",
+        "threadsBody": "Tous vos chats dans une seule liste.",
+        "seeThreads": "Afficher les fils",
+        "backTitle": "Revenez en arrière à tout moment",
+        "settingPath": "Paramètres › Expérimental › Barre latérale unifiée",
+        "close": "Fermer",
+        "failed": "Impossible d’enregistrer la nouvelle barre latérale. Réessayez.",
+        "laterTitle": "Essayez la vue Fils à tout moment"
+      }
     }
   },
   "editor": {
@@ -30572,11 +30591,6 @@
       "title": "Redémarrer Orca en mode graphique sécurisé ?",
       "message": "Le processus graphique d'Orca a planté à plusieurs reprises.",
       "detail": "Le mode graphique sécurisé désactive l'accélération matérielle et WebGL pour cette version d'Orca. Les terminaux et le contenu 3D peuvent s'afficher plus lentement. « Continuer l'exécution » ne modifie pas les réglages graphiques."
-    },
-    "restartWithoutAnimationOffload": {
-      "restartButton": "Redémarrer",
-      "title": "Redémarrer Orca sans les animations natives ?",
-      "detail": "Les animations natives sont expérimentales et peuvent être la cause du problème. Elles restent désactivées au prochain démarrage jusqu’à ce qu’Orca soit mis à jour ou que vous les réactiviez dans les Paramètres."
     }
   },
   "profileState": {
@@ -31181,7 +31195,6 @@
     "contactGroup": "Groupe de bots",
     "contactBot": "Bot",
     "reasoning": "Raisonnement",
-    "openInTerminal": "Ouvrir dans le terminal",
     "commandNotRunnable": "Commande impossible à exécuter",
     "otherAgents": "Autres agents",
     "terminalIgnoresModel": "{{agent}} utilise son propre modèle dans le terminal. Votre choix s’applique aux chats.",
@@ -37478,8 +37491,7 @@
     "orcaFail": "Échec de la mise à jour d’Orca",
     "prep": "Préparation…",
     "ready": "Orca prêt",
-    "readyTitle": "Orca v{{v}} prêt",
-    "restart": "Redémarrer"
+    "readyTitle": "Orca v{{v}} prêt"
   },
   "window": {
     "workspaceHeader": {
@@ -37692,6 +37704,14 @@
     "stopUnconfirmed": "Impossible de confirmer l’arrêt de l’agent. Réessayez de supprimer le fil.",
     "closeError": "Impossible de fermer le fil.",
     "deleteError": "Impossible de supprimer le fil.",
+    "deleteMenu": "Supprimer le fil",
+    "deleteCountMenu": "Supprimer {{count}} fils",
+    "deleteCount": "Supprimer {{count}} fils",
+    "deleteCountTitle": "Supprimer {{count}} fils ?",
+    "deleteWorkspace": "Les onglets seront fermés, les tâches en cours arrêtées et les messages non envoyés supprimés. Les sessions enregistrées seront conservées.",
+    "filesKept": "Les fichiers créés ici sont conservés.",
+    "showFiles": "Afficher les fichiers",
+    "filesStayOnHost": "Les fichiers sur {{hosts}} sont conservés.",
     "doneError": "Impossible d’enregistrer l’état du fil.",
     "closed": "Fermé",
     "open": "Ouvert",
@@ -37710,6 +37730,7 @@
     "openElsewhere": "Cet espace de travail est ouvert dans une autre fenêtre. Démarrez-y le fil.",
     "loading": "Attendez le chargement des paramètres, puis réessayez.",
     "host": "Les fils sans projet ne sont pas disponibles sur cet hôte. Commencez plutôt dans un espace de travail ouvert.",
+    "hostPending": "Attendez qu’Orca vérifie cet hôte, puis réessayez.",
     "homeError": "Impossible de démarrer un fil sans projet.",
     "noAgent": "Pour démarrer un fil, choisissez un agent par défaut disponible dans les paramètres.",
     "moved": "L’hôte de l’espace de travail a changé. Réessayez.",
@@ -37722,6 +37743,29 @@
     "status": "Indicateur d’état",
     "limited": "Limité",
     "unconfirmed": "Non confirmé",
+    "snooze": {
+      "until": "Reporter jusqu’à",
+      "time": "Heure",
+      "pickLater": "Choisissez une heure ultérieure",
+      "untilTime": "Reporter jusqu’à {{time}}",
+      "action": "Reporter le fil",
+      "menu": "Reporter",
+      "pick": "Choisir l’heure…",
+      "forHours_one": "{{count}} heure",
+      "forHours_other": "{{count}} heures",
+      "forHours_many": "{{count}} heures",
+      "tomorrow": "Demain",
+      "nextWeek": "La semaine prochaine",
+      "now": "maintenant",
+      "inMinutes": "dans {{minutes}} min",
+      "inHours": "dans {{hours}} h",
+      "inDays": "dans {{days}} j",
+      "wake": "Réactiver le fil",
+      "woke": "Réactivé",
+      "section": "Reportés",
+      "wokeFrom": "Réactivé après un report",
+      "quarterHour": "15 minutes"
+    },
     "newChat": "Nouveau chat",
     "options": "Options des fils",
     "optionsActiveFilters_one": "Options des fils ({{count}} filtre actif)",
@@ -37948,16 +37992,20 @@
     "noProject": "Aucun projet",
     "command": "Commande à exécuter",
     "commandPlaceholder": "Commande à exécuter (facultatif)",
+    "openBrowser": "Ouvrir le navigateur",
+    "newFile": "Nouveau fichier",
     "disconnected": "{{name}} est déconnecté.",
     "branchInUse": "Un espace de travail utilise déjà {{branch}}.",
     "taskPlaceholder": "Décrivez une tâche, / pour les compétences, @ pour les fichiers",
     "taskPlaceholderFiles": "Décrivez une tâche, @ pour les fichiers",
     "baseBranchLookupFailedHelp": "Réessayez ou choisissez une autre branche de départ dans les options.",
     "missingBaseBranchHelp": "Créez un commit initial (par exemple sur main) ou choisissez une autre branche de départ dans les options, puis réessayez.",
+    "moreProjects": "+{{count}} de plus",
     "projectOrFolder": "Projet ou dossier",
     "clearProject": "Travailler sans projet",
     "startFrom": "Partir de",
     "whereSearch": "Rechercher des espaces de travail",
+    "recentPlaces": "Récents",
     "namedPlace": "{{place}} « {{name}} »",
     "findSource": "Rechercher des issues, PRs et branches",
     "findGroupSource": "Rechercher des issues et PRs",
@@ -37997,6 +38045,20 @@
     "noMatchesHelp": "Essayez moins de mots ou collez un lien.",
     "showClosedIssues": "Afficher les issues fermées",
     "showClosedPullRequests": "Afficher fusionnées et fermées",
-    "noTypedSources": "Aucune issue ni pull request pour l’instant"
+    "noTypedSources": "Aucune issue ni pull request pour l’instant",
+    "hostNeedsProject": "Nécessite un projet",
+    "hostChanged": "Cet hôte a changé. Choisissez de nouveau un hôte avant l’envoi.",
+    "chooseDraftHost": "Choisissez un hôte pour ce brouillon avant l’envoi.",
+    "hostUnavailable": "Cet hôte n’est pas disponible. Choisissez un autre hôte.",
+    "alwaysStartNew": "Toujours démarrer dans un nouvel espace de travail ?",
+    "alwaysStartLast": "Toujours démarrer dans le dernier espace de travail ?"
+  },
+  "tabMove": {
+    "busy": "Cet onglet est encore en cours de démarrage. Réessayez dans un instant.",
+    "stays": "Cet onglet appartient à son espace de travail.",
+    "unsaved": "Enregistrez ce fichier avant de le déplacer vers une autre fenêtre.",
+    "alreadyOpen": "Ce fichier est déjà ouvert dans cet espace de travail.",
+    "failed": "Impossible de déplacer l’onglet vers cet espace de travail.",
+    "otherHost": "Les onglets ne peuvent être déplacés qu’entre des espaces de travail du même hôte."
   }
 }

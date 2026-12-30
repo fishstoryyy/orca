@@ -75,8 +75,8 @@
       "open": "侧边栏设置",
       "intro": {
         "title": "让侧边栏更合你心意",
-        "body": "只显示你使用的分区：项目、Bots 或新的对话视图",
-        "bodyWithoutThreads": "只显示你使用的分区：项目或 Bots",
+        "body": "只显示你使用的分区。试试新的对话视图。",
+        "bodyWithoutThreads": "只显示你使用的分区。",
         "notNow": "暂不",
         "preview": "试一试",
         "previewTitle": "选择你的分区",
@@ -2433,22 +2433,6 @@
           "terminal": "终端"
         }
       },
-      "animationOffload": {
-        "copy": "加载图标和脉冲动画会继续播放，无需为每一帧唤醒整个窗口。这样可在智能体工作时降低 CPU 占用和耗电量。重启后生效。",
-        "killSwitched": "由于已知问题，Orca 已为所有用户暂停此功能。",
-        "paused": "因图形进程反复崩溃，已在此版本中自动暂停。关闭后重新开启即可重试。",
-        "active": "已在当前会话中生效。",
-        "restartBanner": "重启 Orca 以应用更改。",
-        "restartNow": "立即重启",
-        "title": "原生动画",
-        "description": "降低加载图标和其他加载动画的 CPU 占用和耗电量。",
-        "kw": {
-          "spinner": "转圈",
-          "animation": "动画",
-          "battery": "电池",
-          "cpu": "CPU"
-        }
-      },
       "unifiedSidebar": {
         "title": "统一侧边栏",
         "description": "对话和工作区共用一个侧边栏列表，“新建”会打开起始页而不是创建对话框。替代“对话”分组。对话历史保留在此电脑上。",
@@ -2458,6 +2442,16 @@
           "workspaces": "工作区",
           "projects": "项目",
           "archive": "归档"
+        }
+      },
+      "newAgentLoader": {
+        "title": "新的智能体加载动画",
+        "description": "智能体工作时，用动态圆点代替旋转圆环。",
+        "kw": {
+          "loader": "加载动画",
+          "spinner": "旋转图标",
+          "animation": "动画",
+          "working": "工作中"
         }
       }
     },
@@ -8235,10 +8229,6 @@
           "linkedWorkspaceWarning_one": "此项目中的 {{count}} 个工作区也将从 Orca 中移除。",
           "openTerminalWarning_one": "此项目中已打开的 {{count}} 个终端将被关闭。"
         },
-        "SetupGuideSidebarEntry": {
-          "b0a7bfc34c": "从侧边栏隐藏",
-          "88d402b71d": "入门清单"
-        },
         "SetupScriptPromptCard": {
           "ff1e819a11": "添加设置脚本",
           "70715947fb": "安装脚本不能为空",
@@ -9542,8 +9532,7 @@
         "guide": {
           "SetupGuideModal": {
             "3598a3ca0c": "完成使 Orca 对于并行智能体工作有用的核心工作流程",
-            "48a9e5ef2d": "入门",
-            "f3b5ffb2a6": "隐藏清单"
+            "48a9e5ef2d": "入门"
           },
           "SetupGuideProgressRing": {
             "dac3a4724a": "{{value1}} 设置步骤中的 {{value0}} 已完成"
@@ -26038,6 +26027,15 @@
           "body": "使用应用栏边缘的标签切换自动隐藏。导览结束后，将指针移到窗口左边缘即可显示隐藏的应用栏。",
           "action": "完成"
         }
+      },
+      "unifiedSidebar": {
+        "view": {
+          "title": "选择侧边栏视图",
+          "threads": "扁平的智能体列表",
+          "workspaces": "按 git worktree 分组的智能体",
+          "example": "示例",
+          "done": "完成"
+        }
       }
     },
     "toastFallbacks": {
@@ -27083,7 +27081,7 @@
       "fullPageView": "此页面在侧边栏中没有对应的行",
       "archived": "已归档的工作区不会列在侧边栏中",
       "botsOff": "侧边栏未显示 Bots，因此列表中没有此 bot",
-      "projectsHidden": "显示“项目”以显示此工作区",
+      "projectsHidden": "显示“{{section}}”以显示此工作区",
       "botHidden": "此 bot 已暂停，并被 Bot 选项隐藏",
       "renameBotPage": "bot 或群组的页面不是工作树。要重命名，请使用其行菜单中的“重命名”",
       "renameUnlisted": "此工作区当前未列在侧边栏中，因此无法在那里重命名"
@@ -30102,11 +30100,6 @@
       "title": "以安全图形模式重新启动 Orca？",
       "message": "Orca 的图形进程反复崩溃",
       "detail": "安全图形模式会为此 Orca 版本停用硬件加速和 WebGL。终端和 3D 内容的渲染可能会变慢。选择“继续运行”不会更改图形设置"
-    },
-    "restartWithoutAnimationOffload": {
-      "restartButton": "重启",
-      "title": "关闭原生动画并重新启动 Orca？",
-      "detail": "原生动画是实验性功能，可能是导致崩溃的原因。从下次启动起，原生动画会保持关闭，直到 Orca 更新或你在“设置”中重新开启。"
     }
   },
   "profileState": {
@@ -30503,7 +30496,6 @@
     "contactGroup": "Bot 群组",
     "contactBot": "Bot",
     "reasoning": "推理",
-    "openInTerminal": "在终端中打开",
     "commandNotRunnable": "无法运行命令",
     "otherAgents": "其他智能体",
     "terminalIgnoresModel": "{{agent}} 在终端中使用自己的模型。你的选择仅适用于聊天。",
@@ -36816,8 +36808,7 @@
     "orcaFail": "Orca 更新失败",
     "prep": "正在准备…",
     "ready": "Orca 已就绪",
-    "readyTitle": "Orca v{{v}} 已就绪",
-    "restart": "重启"
+    "readyTitle": "Orca v{{v}} 已就绪"
   },
   "window": {
     "workspaceHeader": {
@@ -37029,6 +37020,14 @@
     "stopUnconfirmed": "无法确认智能体是否已停止。请再次选择“删除对话”。",
     "closeError": "无法关闭对话。",
     "deleteError": "无法删除对话。",
+    "deleteMenu": "删除对话",
+    "deleteCountMenu": "删除 {{count}} 个对话",
+    "deleteCount": "删除 {{count}} 个对话",
+    "deleteCountTitle": "删除 {{count}} 个对话？",
+    "deleteWorkspace": "这会关闭所有标签页，停止正在运行的任务，并丢弃未发送的消息。已保存的会话记录会保留。",
+    "filesKept": "在此创建的文件会保留。",
+    "showFiles": "显示文件",
+    "filesStayOnHost": "{{hosts}} 上的文件会保留。",
     "doneError": "无法保存对话状态。",
     "closed": "已关闭",
     "open": "已打开",
@@ -37278,16 +37277,20 @@
     "noProject": "没有项目",
     "command": "要运行的命令",
     "commandPlaceholder": "要运行的命令（可选）",
+    "openBrowser": "打开浏览器",
+    "newFile": "新建文件",
     "disconnected": "{{name}} 已断开连接。",
     "branchInUse": "已有工作区使用 {{branch}}。",
     "taskPlaceholder": "描述任务，/ 选择技能，@ 引用文件",
     "taskPlaceholderFiles": "描述任务，@ 引用文件",
     "baseBranchLookupFailedHelp": "请重试，或在选项中选择其他起始分支。",
     "missingBaseBranchHelp": "请先创建初始提交（例如在 main 上），或在选项中选择其他起始分支，然后重试。",
+    "moreProjects": "另有 {{count}} 个",
     "projectOrFolder": "项目或文件夹",
     "clearProject": "不关联项目",
     "startFrom": "基于",
     "whereSearch": "搜索工作区",
+    "recentPlaces": "最近",
     "namedPlace": "{{place}}“{{name}}”",
     "findSource": "搜索议题、PR 和分支",
     "findGroupSource": "搜索议题和 PR",
@@ -37327,6 +37330,16 @@
     "noMatchesHelp": "请尝试减少关键词，或粘贴链接。",
     "showClosedIssues": "显示已关闭的议题",
     "showClosedPullRequests": "显示已合并和已关闭",
-    "noTypedSources": "暂无议题或拉取请求"
+    "noTypedSources": "暂无议题或拉取请求",
+    "alwaysStartNew": "始终从新工作区开始？",
+    "alwaysStartLast": "始终从上次工作区开始？"
+  },
+  "tabMove": {
+    "busy": "此标签页仍在启动。请稍后重试。",
+    "stays": "此标签页属于其所在的工作区，无法移动。",
+    "unsaved": "请先保存此文件，再将其移到其他窗口。",
+    "alreadyOpen": "此文件已在该工作区中打开。",
+    "failed": "无法将标签页移到该工作区。",
+    "otherHost": "标签页只能在同一主机上的工作区之间移动。"
   }
 }
