@@ -1,3 +1,4 @@
+import { splitNativeChatAnnotations } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import type { JSONContent } from '@tiptap/react'
 import {
   nativeChatReplyTargetFromSentText,
@@ -135,7 +136,9 @@ export function returnMessageToComposer(
   })
   // A returned reply comes back as the user's words with its reply strip; when the box already
   // answers another message, the words keep their quote so the context isn't lost.
-  const sent = structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
+  const { text: sent, annotations } = splitNativeChatAnnotations(
+    structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
+  )
   const { rest, target: reply } = nativeChatReplyTargetFromSentText(sent)
   const replyCustody = send?.replyCustody
   const restored =
@@ -144,7 +147,7 @@ export function returnMessageToComposer(
     restoreNativeChatReplyTarget(composerScopeKey, reply, replyCustody)
   const sentText = reply && !restored ? sent : rest
   const text = promptMarkersToImageReferences(sentText, imageIds)
-  if (text === '' && images.length === 0) {
+  if (text === '' && images.length === 0 && !annotations) {
     return true
   }
   const fileSpans = text.includes('@')
@@ -164,6 +167,7 @@ export function returnMessageToComposer(
     composerScopeKey,
     {
       text,
+      annotations,
       images,
       ...(document ? { document } : {})
     },

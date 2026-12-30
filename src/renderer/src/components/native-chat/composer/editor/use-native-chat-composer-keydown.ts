@@ -232,7 +232,7 @@ export function useNativeChatComposerKeyDown({
       // A modified arrow selects or jumps; attachments make the composer non-empty.
       const plain = !event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey
       const recall = recallRef.current
-      if (!arrow || !plain || hasAttachments || !recall) {
+      if (!arrow || !plain || !recall || (hasAttachments && !recall.ownsAnnotations)) {
         return
       }
       const recalling = isNativeChatRecallActive(recall.position, draft)

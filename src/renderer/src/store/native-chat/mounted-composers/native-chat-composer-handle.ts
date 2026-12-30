@@ -1,7 +1,10 @@
+import type { NativeChatAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotations'
 import type { OrchestrationAgentReference } from '../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
 
 /** What a mounted message box offers code that does not draw it. */
 export type NativeChatComposerHandle = {
+  annotationScope?: string
+  sendAnnotation?: (item: NativeChatAnnotation) => Promise<boolean>
   resend?: (text: string, imagePaths?: string[]) => boolean
   insertAgentReferences: (references: OrchestrationAgentReference[]) => boolean
   isComposing?: () => boolean

@@ -159,6 +159,7 @@ export function updateNativeChatComposerDraft(
         Object.entries(sourcePasted).filter(([id]) => text.includes(nativeChatPastedTextToken(id)))
       )
     : undefined
+  const annotations = change.annotations ?? current.annotations
   const images = change.images ?? current.images
   const unsavedText = change.unsavedText ?? current.unsavedText
   const candidateOrigin =
@@ -176,6 +177,7 @@ export function updateNativeChatComposerDraft(
   if (
     !position &&
     !change.launchReceipt &&
+    annotations === current.annotations &&
     targetSelection === current.targetSelection &&
     skillOrigin === current.skillOrigin &&
     text === current.text &&
@@ -189,7 +191,8 @@ export function updateNativeChatComposerDraft(
     }
     return
   }
-  if (text === '' && images.length === 0 && !targetSelection) {
+  const hasAnnotations = Boolean(annotations?.length)
+  if (text === '' && images.length === 0 && !hasAnnotations && !targetSelection) {
     installNativeChatDraftRecord(scopeKey)
     reconcileRestoredImageChecks(scopeKey, [])
     notifyScope(scopeKey)
@@ -208,6 +211,7 @@ export function updateNativeChatComposerDraft(
     ...(launchMoveTarget ? { launchMoveTarget } : {}),
     ...(launchReceipt ? { launchReceipt } : {}),
     text,
+    ...(hasAnnotations ? { annotations } : {}),
     ...(pastedTextFiles && Object.keys(pastedTextFiles).length ? { pastedTextFiles } : {}),
     ...(document ? { document } : {}),
     ...(skillOrigin ? { skillOrigin } : {}),
@@ -251,7 +255,7 @@ export function appendToNativeChatComposerDraft(
     ? withIndependentNativeChatComposerDraft
     : withNativeChatComposerDraftAddition
   const compose = (base: StoredNativeChatComposerDraft) => ({ ...base, ...add(base, placed) })
-  const { text, images, document, skillOrigin, pastedTextFiles } = compose({
+  const { text, images, annotations, document, skillOrigin, pastedTextFiles } = compose({
     ...current,
     savedAt: 0
   })
@@ -260,6 +264,7 @@ export function appendToNativeChatComposerDraft(
     {
       text,
       images,
+      annotations,
       document,
       skillOrigin,
       pastedTextFiles,

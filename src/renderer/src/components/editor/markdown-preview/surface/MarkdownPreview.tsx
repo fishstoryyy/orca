@@ -135,11 +135,18 @@ export default function MarkdownPreview({
             ? null
             : readMarkdownPreviewChatSelection(root, displayedContent, chatRelativePath)
         }
-        onAdd={(text, button) =>
+        onAdd={(text, button, selectedText) =>
           chatWorktreeId &&
           openAddToChatMenuAt({
             worktreeId: chatWorktreeId,
             quote: formatNativeChatQuote(text),
+            selections: [
+              {
+                kind: 'markdown',
+                label: text.split('\n')[0]!,
+                text: selectedText
+              }
+            ],
             launchSource: 'native_chat',
             x: button.left,
             y: button.bottom

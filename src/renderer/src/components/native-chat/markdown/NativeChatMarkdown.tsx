@@ -1,3 +1,4 @@
+import { useAnswerReferences } from '../selection-quotes/NativeChatAnnotationReference'
 import {
   Children,
   cloneElement,
@@ -383,6 +384,7 @@ export function NativeChatMarkdown({
       visualExtension
     ]
   )
+  const linked = useAnswerReferences(extension, visualMessageId, content)
   const fileLinkExists = useNativeChatFileLinkExists(
     linkifyFilePaths && onLinkClick !== undefined,
     streaming
@@ -418,7 +420,7 @@ export function NativeChatMarkdown({
           allowFileUriLinks={onLinkClick !== undefined}
           content={shown.content}
           math
-          extension={extension}
+          extension={linked}
           fileLinkExists={fileLinkExists}
           fileLinkWindowsHost={fileLinkWindowsHost}
           fileLinkRootName={fileLinkRootName}

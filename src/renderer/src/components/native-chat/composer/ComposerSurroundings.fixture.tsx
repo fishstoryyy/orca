@@ -1,3 +1,4 @@
+import { updateNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { useRef } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { setRendererUiLanguage } from '@/i18n/i18n'
@@ -22,6 +23,7 @@ import {
 // Dev-only: everything drawn around the message box, every neighbour on, in main's order.
 // Read composer/AGENTS.md before changing the composer or anything above or below it.
 type Scene = {
+  annotated?: boolean
   /** The worker island's list open instead of its folded pill. */
   open?: boolean
   /** A question card stands in for the composer, as a chat's does. */
@@ -156,6 +158,7 @@ function scene(
     question = false,
     bare = false,
     usage,
+    annotated = false,
     stopped = true,
     prompt,
     zh = false,
@@ -205,6 +208,28 @@ function scene(
       </div>
     ),
     interact: async (frame) => {
+      updateNativeChatComposerDraft(
+        'fixture:dock-alignment',
+        {
+          annotations: annotated
+            ? [
+                {
+                  id: 'read',
+                  text: 'retry twice',
+                  annotation: 'Keep this. Add a short delay between attempts.',
+                  source: { kind: 'assistant', messageId: 'check', startOffset: 0, endOffset: 11 }
+                },
+                {
+                  id: 'write',
+                  text: 'retry twice',
+                  annotation: 'Check payment status first.',
+                  source: { kind: 'assistant', messageId: 'payment', startOffset: 0, endOffset: 11 }
+                }
+              ]
+            : []
+        },
+        'immediate'
+      )
       await setRendererUiLanguage(zh === 'zh-Hant' ? 'zh-Hant' : zh ? 'zh' : 'en')
       await (prompt === 'folded' ? foldQuestion(frame) : bare ? undefined : showJumpToLatest(frame))
     }
@@ -271,3 +296,6 @@ export const trayFourRows720 = scene(720, {
   stopped: false,
   trayRows: { tasks: true, goal: true, mcp: true, queue: true }
 })
+export const annotations320 = scene(320, { usage: limitHit, annotated: true })
+export const annotations390 = scene(390, { usage: limitHit, annotated: true })
+export const annotations720 = scene(720, { usage: limitHit, annotated: true })

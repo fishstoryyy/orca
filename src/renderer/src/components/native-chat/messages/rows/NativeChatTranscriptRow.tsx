@@ -1,3 +1,4 @@
+import { AnswerAnnotations } from '../../selection-quotes/NativeChatAnnotationReference'
 import type { BotChatIdentity } from '../../../bots/chats/use-bot-chat-identity'
 import { memo, useCallback, useContext } from 'react'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
@@ -306,7 +307,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       {leavesWhole ? null : timedRows}
     </div>
   )
-  return (
+  const content = (
     <NativeChatRowWithLeaving
       row={row}
       whole={leavesWhole}
@@ -315,6 +316,11 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       slot={slot}
       context={context}
     />
+  )
+  return slot.annotationBatches ? (
+    <AnswerAnnotations value={slot.annotationBatches}>{content}</AnswerAnnotations>
+  ) : (
+    content
   )
 })
 

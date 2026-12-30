@@ -1,3 +1,4 @@
+import { withoutPendingAnnotation } from '#shared/native-chat/input/quotes/native-chat-annotation-references'
 import { memo, useRef, type ComponentProps } from 'react'
 import { NativeChatMarkdown } from './NativeChatMarkdown'
 import { useNativeChatPacedText } from './use-native-chat-paced-text'
@@ -30,7 +31,11 @@ export function NativeChatPacedMarkdown({
       {...props}
       ref={root}
       rowKey={rowKey}
-      content={paced.text}
+      content={
+        props.visualMessageId && (streaming || paced.revealing)
+          ? withoutPendingAnnotation(paced.text)
+          : paced.text
+      }
       streaming={streaming || paced.revealing}
       fadeFrom={paced.fadeFrom}
       fadeHold={paced.fadeHold}

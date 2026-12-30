@@ -24488,6 +24488,16 @@
       "dismissDeliveryNotice": "Dismiss",
       "editDeliveryNotice": "Edit",
       "addSelectionToChat": "Add to Chat",
+      "annotation": {
+        "action": "Comment on selection",
+        "reference": "Quote {{number}}",
+        "placeholder": "Add an optional comment…",
+        "send": "Send only this",
+        "add": "Add to reply",
+        "jump": "Go to quoted message",
+        "edit": "Edit quote {{number}}",
+        "remove": "Remove quote {{number}}"
+      },
       "messageNotSent": "Message not sent",
       "userMessage": {
         "showFull": "Show full message",
